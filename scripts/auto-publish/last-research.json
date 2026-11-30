@@ -1,23 +1,19 @@
 {
-  "week": "2026-11-26",
-  "chosenKeyword": "case mobili come funzionano",
+  "week": "2026-11-30",
+  "chosenKeyword": "casa mobile moderna prezzi",
   "score": 75,
-  "slug": "case-mobili-come-funzionano",
-  "pillar": "guide-acquisto",
+  "slug": "casa-mobile-moderna-prezzi",
+  "pillar": "prezzi",
   "secondaryKeywords": [
-    "case mobili quanto durano",
     "casa mobile moderna prezzi",
     "casa mobile su ruote prezzi",
     "casa mobile per campeggio prezzi",
     "casa mobile in legno prezzi",
     "casa mobile senza permessi",
-    "casa mobile servono permessi"
+    "casa mobile servono permessi",
+    "casa mobile che permessi servono"
   ],
   "allCandidates": [
-    {
-      "kw": "case mobili come funzionano",
-      "score": 75
-    },
     {
       "kw": "case mobili quanto durano",
       "score": 75
@@ -92,6 +88,10 @@
     },
     {
       "kw": "casa mobile campeggio costo",
+      "score": 75
+    },
+    {
+      "kw": "mobil home lac de come italie",
       "score": 75
     }
   ]
