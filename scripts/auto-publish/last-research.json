@@ -1,17 +1,17 @@
 {
-  "week": "2026-12-07",
-  "chosenKeyword": "casa mobile in legno prezzi",
+  "week": "2026-12-11",
+  "chosenKeyword": "casa mobile su ruote prezzi",
   "score": 75,
-  "slug": "casa-mobile-in-legno-prezzi",
+  "slug": "casa-mobile-su-ruote-prezzi",
   "pillar": "prezzi",
   "secondaryKeywords": [
     "casa mobile su ruote prezzi",
     "casa mobile per campeggio prezzi",
-    "casa mobile in legno prezzi",
     "casa mobile servono permessi",
     "casa mobile che permessi servono",
     "casa mobile su ruote permessi",
-    "casa mobile campeggio croazia"
+    "casa mobile campeggio croazia",
+    "casa mobile campeggio sardegna"
   ],
   "allCandidates": [
     {
@@ -24,10 +24,6 @@
     },
     {
       "kw": "casa mobile per campeggio prezzi",
-      "score": 75
-    },
-    {
-      "kw": "casa mobile in legno prezzi",
       "score": 75
     },
     {
@@ -92,6 +88,10 @@
     },
     {
       "kw": "dove comprare una casa mobile",
+      "score": 75
+    },
+    {
+      "kw": "casa mobile su ruote normativa",
       "score": 75
     }
   ]
