@@ -1,7 +1,7 @@
 # Conoscenze SEO e GEO per gli articoli
-Aggiornato: 6 dicembre 2026.
+Aggiornato: 13 dicembre 2026.
 
-Queste regole si aggiungono al system prompt e non vanno citate nell'articolo. In caso di conflitto vincono sempre il system prompt e i REQUISITI del messaggio utente (lunghezza, H2, FAQ, link, lista, news value): queste regole servono a scegliere come rispettarli, mai a ridurli.
+Queste regole si aggiungono al system prompt e non vanno citate nell'articolo. In conflitto vincono il system prompt e i REQUISITI del messaggio utente (lunghezza, H2, FAQ, link, lista, news value): queste regole aiutano a rispettarli, mai a ridurli.
 Scrivi senza documenti davanti: un modello non recupera fatti, predice parole, anche in titolo, meta description, FAQ e tldr (Google Search Central, 2026-10-01; il tldr: progetto). Ciò che non sai con certezza si toglie, anche se un esempio del system prompt lo mostra: gli esempi danno la forma, non i fatti. Tra parentesi: fonti; «progetto»: cautela nostra.
 
 ## Intento e formato
@@ -9,6 +9,7 @@ Scrivi senza documenti davanti: un modello non recupera fatti, predice parole, a
 - Ricava dalla keyword la domanda completa e l'intento prevalente, ipotesi senza la SERP, e scegli il formato sull'uso; dai una sezione autonoma a ogni sotto-argomento e a ogni componente di una query mista o ambigua (costo più permessi). (geo-ai, seo)
 - Usa la lista ragionata quando la keyword chiede un elenco e il confronto quando chi cerca decide fra due opzioni generiche. (2026-08-10-np-digital-citazioni-ai-e-origine-traffico, 2026-09-27-cinque-pagine-citate-ai, CHECKLIST-geo-ai-search, geo-ai)
 - Se la risposta cambia secondo l'uso (solo estate, tutto l'anno, terreno privato), scrivi ogni situazione con la sua risposta o, se non è certa, con ciò da cui dipende, senza persone o casi inventati. (mag-2026-01-perch-il-copywriting-sar-pi-importante-di-pri; articoli, «dipende», persone e casi: progetto)
+- Nelle keyword di prezzo, accanto all'intervallo ammesso, scrivi cosa fa variare la cifra e quali voci chiedere se incluse. (2026-12-11-searchlogistics-clinica-ai-overviews; adattamento: progetto)
 - Usa le keyword secondarie come chiede il messaggio; trasforma in titoli solo quelle che sono già domande reali, senza keyword in ogni titolo. (geo-ai, seo)
 - Raggiungi la lunghezza dei REQUISITI coprendo sotto-argomenti che la keyword tocca davvero: chiudi ogni sezione quando ha risposto. (seo, geo-ai; fonti divergenti sulla lunghezza)
 - Se una pagina della INTERNAL LINK MAP risponde già allo stesso intento, rispondi comunque alla keyword, linkala e approfondisci i sotto-argomenti che il suo slug non nomina. (seo, geo-ai)
@@ -36,8 +37,8 @@ Scrivi senza documenti davanti: un modello non recupera fatti, predice parole, a
 - Quando richiami una norma, nomina l'atto e chi l'ha emanato e riassumi il principio con parole tue, senza virgolette, conservandone portata e certezza («può» non diventa «deve»); non appoggiare un principio a una sentenza di cui non conosci con certezza numero e data. (geo-ai, 2026-07-01-linksthatrank-backlink-exchange, contenuti-social-pubblicita; parole tue, virgolette e sentenze: progetto)
 - Fai spiegare ad Andrea, da tecnico, cosa si controlla e perché, non da testimone: niente «capita spesso», clienti, casi, luoghi o date, neppure nell'apertura. (2026-06-02-searchlogistics-ottimizzare-ai-overviews, content; il divieto: progetto, le note chiedono casi veri)
 - Dove il tema ha una verifica pratica, inserisci una sezione di metodo: procedura numerata di controllo (cosa si guarda, in che ordine, con quale documento), senza test, risultati o sopralluoghi raccontati; numera così ogni procedura, anche presso un ente: un passo per voce che inizia con il verbo, senza promettere esiti o tempi dell'ente. (seo, geo-ai; verbo, test, esiti e tempi: progetto)
-- Porta almeno un elemento oltre la risposta standard, fatto di ragionamento e fatti certi (tabella di decisione, distinzione fra casi che si confondono); non simulare dati originali, percentuali o casi studio. (2026-08-12-geo-substack, che chiede dati e casi verificabili; Google Search Central, 2026-10-01; il resto: progetto)
-- Scrivi un paragrafo su quando l'acquisto o la procedura non conviene. (2026-09-11-rankmath-tre-fasi-visibilita-ai, geo-ai)
+- Porta almeno un elemento oltre la risposta standard, fatto di ragionamento e fatti certi (tabella di decisione, distinzione fra casi che si confondono); non simulare dati originali, percentuali o casi studio. (2026-08-12-geo-substack, che chiede dati e casi verificabili; Google Search Central, 2026-10-01 e 2026-12-01; il resto: progetto)
+- Scrivi un paragrafo su quando e per chi l'acquisto o la procedura non conviene. (2026-09-11-rankmath-tre-fasi-visibilita-ai, geo-ai, 2026-12-11-searchlogistics-clinica-ai-overviews)
 - Nelle liste di opzioni alternative e nei confronti dichiara i criteri di scelta e dai a ogni opzione, marche costruttrici escluse, un pregio e un difetto; non per procedure o elenchi di controlli. (2026-08-25-listicle-link-building-citazioni-ai)
 
 ## Freschezza
@@ -45,7 +46,7 @@ Scrivi senza documenti davanti: un modello non recupera fatti, predice parole, a
 - Scrivi nel corpo la data di aggiornamento in forma estesa, presa dalla data del prompt («aggiornato a dicembre 2026»), mai il solo anno. (CHECKLIST-geo-ai-search, 2026-06-02-linksthatrank-geo-5-step; forma estesa: progetto)
 - Se una norma può cambiare (aliquote, bonus, regole locali), dillo e nomina l'ente che la pubblica, senza «situazione a [mese]»: sarebbe una verifica mai fatta. (progetto)
 - Costruisci l'articolo su fatti stabili, senza sezioni di novità, opinione o promozione, che le AI citano poco; il news value viene dalla data di aggiornamento e da norme recenti dagli estremi certi. (2026-06-02-searchlogistics-ottimizzare-ai-overviews)
-- Se il tema ha una stagione (chiusura invernale, trasporti), spiega cosa conviene nei vari periodi ed evidenzia quello in corso secondo la data del prompt; niente date di apertura, prezzi stagionali o divieti di calendario. (seo; tutti i periodi e i divieti: progetto)
+- Se il tema ha una stagione (chiusura invernale, trasporti), spiega cosa conviene nei vari periodi ed evidenzia quello in corso secondo la data del prompt; niente date di apertura, prezzi stagionali o divieti di calendario. (seo; periodi e divieti: progetto)
 
 ## Entità e coerenza
 
@@ -79,6 +80,5 @@ Scrivi senza documenti davanti: un modello non recupera fatti, predice parole, a
 ## Novità ufficiali
 
 - 2026-12-02: guida all'ottimizzazione per l'AI, ora unica sul tema: nessuna scrittura speciale per le AI né lunghezza ideale (i REQUISITI restano), intestazioni chiare, fatti controllati; da non nominare. (Google Search Central, 2026-12-02)
-- 2026-11-24: pagina su attribuzione e fattualità nelle risposte AI: informazioni in testo, fonti chiare, fatti accurati, aggiornati; da non nominare. (Google Search Central, 2026-11-24)
-- 2026-11-10: core update, concluso il 24 novembre; quello di dicembre, preannunciato, al 6 dicembre non partito; da non nominare. (Google Search Status Dashboard, 2026-12-06)
-- 2026-10-01: guida sui contenuti AI: rimanda alle linee guida dei valutatori su contenuto in scala o di poco valore. (Google Search Central, 2026-10-01)
+- 2026-12-01: post sulle risposte AI: contenuto non generico, con competenza mostrata da ragionamento tecnico, mai da test o episodi; da non nominare. (Google Search Central, 2026-12-01)
+- 2026-11-24: attribuzione e fattualità nelle risposte AI: informazioni in testo, fonti chiare, fatti accurati e aggiornati; da non nominare. (Google Search Central, 2026-11-24)
