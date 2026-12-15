@@ -1,25 +1,21 @@
 {
-  "week": "2026-12-11",
-  "chosenKeyword": "casa mobile su ruote prezzi",
+  "week": "2026-12-15",
+  "chosenKeyword": "casa mobile servono permessi",
   "score": 75,
-  "slug": "casa-mobile-su-ruote-prezzi",
-  "pillar": "prezzi",
+  "slug": "casa-mobile-servono-permessi",
+  "pillar": "normativa",
   "secondaryKeywords": [
-    "casa mobile su ruote prezzi",
     "casa mobile per campeggio prezzi",
     "casa mobile servono permessi",
     "casa mobile che permessi servono",
     "casa mobile su ruote permessi",
     "casa mobile campeggio croazia",
-    "casa mobile campeggio sardegna"
+    "casa mobile campeggio sardegna",
+    "casa mobile campeggio toscana"
   ],
   "allCandidates": [
     {
       "kw": "case mobili quanto durano",
-      "score": 75
-    },
-    {
-      "kw": "casa mobile su ruote prezzi",
       "score": 75
     },
     {
@@ -93,6 +89,10 @@
     {
       "kw": "casa mobile su ruote normativa",
       "score": 75
+    },
+    {
+      "kw": "mobil home usato",
+      "score": 60
     }
   ]
 }
