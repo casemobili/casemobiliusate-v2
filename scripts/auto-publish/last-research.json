@@ -1,33 +1,29 @@
 {
-  "week": "2026-12-15",
-  "chosenKeyword": "casa mobile servono permessi",
+  "week": "2026-12-17",
+  "chosenKeyword": "case mobili quanto durano",
   "score": 75,
-  "slug": "casa-mobile-servono-permessi",
-  "pillar": "normativa",
+  "slug": "case-mobili-quanto-durano",
+  "pillar": "guide-acquisto",
   "secondaryKeywords": [
+    "case mobili quanto durano",
     "casa mobile per campeggio prezzi",
-    "casa mobile servono permessi",
-    "casa mobile che permessi servono",
     "casa mobile su ruote permessi",
     "casa mobile campeggio croazia",
     "casa mobile campeggio sardegna",
-    "casa mobile campeggio toscana"
+    "casa mobile campeggio toscana",
+    "casa mobile campeggio montagna"
   ],
   "allCandidates": [
+    {
+      "kw": "case mobili usate livorno",
+      "score": 75
+    },
     {
       "kw": "case mobili quanto durano",
       "score": 75
     },
     {
       "kw": "casa mobile per campeggio prezzi",
-      "score": 75
-    },
-    {
-      "kw": "casa mobile servono permessi",
-      "score": 75
-    },
-    {
-      "kw": "casa mobile che permessi servono",
       "score": 75
     },
     {
@@ -92,6 +88,10 @@
     },
     {
       "kw": "mobil home usato",
+      "score": 60
+    },
+    {
+      "kw": "case mobili in vendita nei campeggi",
       "score": 60
     }
   ]
