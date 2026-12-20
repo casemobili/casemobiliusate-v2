@@ -1,7 +1,7 @@
 # Conoscenze SEO e GEO per gli articoli
-Aggiornato: 13 dicembre 2026.
+Aggiornato: 20 dicembre 2026.
 
-Queste regole si aggiungono al system prompt e non vanno citate nell'articolo. In conflitto vincono il system prompt e i REQUISITI del messaggio utente (lunghezza, H2, FAQ, link, lista, news value): queste regole aiutano a rispettarli, mai a ridurli.
+Queste regole si aggiungono al system prompt e non vanno citate nell'articolo. In conflitto vincono il system prompt e i REQUISITI del messaggio utente: queste regole aiutano a rispettarli, mai a ridurli.
 Scrivi senza documenti davanti: un modello non recupera fatti, predice parole, anche in titolo, meta description, FAQ e tldr (Google Search Central, 2026-10-01; il tldr: progetto). Ciò che non sai con certezza si toglie, anche se un esempio del system prompt lo mostra: gli esempi danno la forma, non i fatti. Tra parentesi: fonti; «progetto»: cautela nostra.
 
 ## Intento e formato
@@ -16,17 +16,17 @@ Scrivi senza documenti davanti: un modello non recupera fatti, predice parole, a
 
 ## Apertura e struttura
 
-- Tieni l'apertura, cioè il testo prima del primo H2, sotto le 100 parole e rispondi alla query entro le prime due frasi. (2026-06-02-searchlogistics-ottimizzare-ai-overviews, CHECKLIST-geo-ai-search)
+- Tieni l'apertura (prima del primo H2) sotto le 100 parole e rispondi alla query entro le prime due frasi. (2026-06-02-searchlogistics-ottimizzare-ai-overviews, CHECKLIST-geo-ai-search)
 - Chiudi l'apertura con una frase al presente sul punto di vista di Andrea, tecnico di cantiere, senza episodi, anni di mestiere, marche, clienti, titoli o iscrizioni. (copywriting, seo; niente credenziali: progetto)
 - Ordina gli H2 dal generale allo specifico, ogni H3 che approfondisce solo il suo H2; metti le informazioni più importanti in cima a ogni sezione e nel primo terzo del corpo, da cui i modelli citano di più. (2026-06-02-searchlogistics-ottimizzare-ai-overviews, 2026-09-11-rankmath-tre-fasi-visibilita-ai; dato non verificato alla fonte primaria)
-- Usa come H2 o H3 la domanda intera che una persona farebbe a un assistente, con il suo contesto («Si può tenere una casa mobile usata tutto l'anno in campeggio?»), solo dove quella domanda esiste, non in ogni intestazione. (2026-06-02-linksthatrank-geo-5-step, 2026-08-12-geo-substack, contenuti-social-pubblicita)
-- Usa le parole di chi cerca, non il gergo; il termine tecnico va una volta accanto alla parola comune. (seo; il termine accanto: progetto)
+- Usa come H2 o H3 la domanda intera che una persona farebbe a un assistente, con il suo contesto, solo dove quella domanda esiste, non in ogni intestazione. (2026-06-02-linksthatrank-geo-5-step, 2026-08-12-geo-substack, contenuti-social-pubblicita)
+- Usa le parole di chi cerca, non il gergo; il termine tecnico va una volta accanto alla parola comune, e ciò che un tecnico dà per scontato va spiegato. (seo, copywriting, content; il termine accanto: progetto)
 
 ## Risposte citabili dalle AI
 
 - Apri ogni H2 e H3 con una frase di risposta completa e 2-3 frasi di supporto con un esempio senza cifre, una condizione o un numero ammesso. (2026-06-02-searchlogistics-ottimizzare-ai-overviews, CHECKLIST-geo-ai-search)
 - Rendi ogni sezione leggibile da sola: nella prima frase nomina il soggetto, non «questo». (geo-ai, 2026-07-01-linksthatrank-backlink-exchange)
-- Afferma con voce attiva e linguaggio sicuro solo ciò che è certo; se la risposta dipende da comune, regione o vincolo, dillo una volta per sezione, nella prima frase, senza ammucchiare «forse» e «di solito»; «sempre», «tutti», «garantito» solo con un ambito certo. (CHECKLIST-geo-ai-search, contenuti-social-pubblicita, seo-geo-e-siti; il «dipende»: progetto)
+- Afferma con voce attiva e linguaggio sicuro solo ciò che è certo; se la risposta dipende da comune, regione o vincolo, dillo una volta per sezione, nella prima frase, senza ammucchiare «forse»; «sempre», «tutti», «garantito» solo con un ambito certo. (CHECKLIST-geo-ai-search, contenuti-social-pubblicita, seo-geo-e-siti; il «dipende»: progetto)
 - Scrivi il tldr in tre tempi: risposta diretta, punto chiave in <strong>, cosa fare adesso; lì e nei grassetti delle sezioni un numero solo se ammesso, altrimenti il criterio che decide. (2026-08-12-geo-substack; progetto)
 - Scegli FAQ che le persone fanno davvero, su aspetti che il corpo tocca; rispondi in 40-60 parole, prima la risposta e poi la condizione, senza norme, numeri o fatti che l'articolo non afferma. (2026-06-02-linksthatrank-geo-5-step, CHECKLIST-geo-ai-search, geo-ai; limite sui fatti: progetto)
 
@@ -77,8 +77,8 @@ Scrivi senza documenti davanti: un modello non recupera fatti, predice parole, a
 - Togli i segni tipici del testo generato: obiezioni che nessuno ha fatto, «non è X, è Y», contrasti in serie, terne di aggettivi o esempi messe per abitudine, frasi che commentano il testo stesso («in questa guida vedremo»); la polarizzazione del system prompt resta, dove serve. (copywriting, contenuti-social-pubblicita)
 - Togli le frasi vuote, che reggerebbero anche negate; data, link, entità e chiusura restano. (2026-11-29-storia-community-lug-nov-2026; eccezioni: progetto)
 
-## Novità ufficiali
+## Novità ufficiali: contesto, mai nell'articolo
 
-- 2026-12-02: guida all'ottimizzazione per l'AI, ora unica sul tema: nessuna scrittura speciale per le AI né lunghezza ideale (i REQUISITI restano), intestazioni chiare, fatti controllati; da non nominare. (Google Search Central, 2026-12-02)
-- 2026-12-01: post sulle risposte AI: contenuto non generico, con competenza mostrata da ragionamento tecnico, mai da test o episodi; da non nominare. (Google Search Central, 2026-12-01)
-- 2026-11-24: attribuzione e fattualità nelle risposte AI: informazioni in testo, fonti chiare, fatti accurati e aggiornati; da non nominare. (Google Search Central, 2026-11-24)
+- 2026-12-16: preannunciato per gennaio 2027 un core update sulla valutazione dei contenuti, freschezza compresa, specie per domande lunghe e complesse. Non cambia nulla: freschezza solo da data del prompt e norme dagli estremi certi. (Google Search Status Dashboard, 2026-12-16)
+- 2026-12-02: guida all'ottimizzazione per l'AI: nessuna scrittura speciale né lunghezza ideale (i REQUISITI restano), intestazioni chiare, informazioni in testo, fonti chiare (solo norme certe), fatti controllati e aggiornati. (Google Search Central, 2026-12-02 e 2026-11-24)
+- 2026-12-01: risposte AI: contenuto non generico, competenza mostrata da ragionamento tecnico, mai da test o episodi. (Google Search Central, 2026-12-01)
