@@ -32,7 +32,7 @@ const PROTOCOL_VERSION = '2025-06-18';
 
 const SERVER_INFO = {
   name: 'casemobiliusate-corpus',
-  title: 'CaseMobiliUsate.com — corpus tecnico',
+  title: 'CaseMobiliUsate.com: corpus tecnico',
   version: '1.0.0',
 };
 

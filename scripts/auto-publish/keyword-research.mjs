@@ -71,6 +71,18 @@ function getPublishedSlugs() {
   return slugs;
 }
 
+// Slug di articoli uniti in un altro con un 301: la keyword resta coperta anche
+// se il file non c'è più, altrimenti la ricerca la riproporrebbe da capo.
+// Solo percorsi /pillar/slug: quelli a un livello (/case-mobili-usate) sono
+// vecchie pagine generiche e bloccherebbero quasi ogni candidato.
+function getMergedSlugs() {
+  const file = path.join(projectRoot, 'public/_redirects');
+  if (!fs.existsSync(file)) return [];
+  return fs.readFileSync(file, 'utf-8').split('\n')
+    .map((l) => l.match(/^\/[a-z0-9-]+\/([a-z0-9-]+)\s+\/\S+\s+301\s*$/)?.[1])
+    .filter(Boolean);
+}
+
 function getPublishedKeywords() {
   const articoliDir = path.join(projectRoot, 'src/content/articoli');
   const keywords = new Set();
@@ -128,6 +140,8 @@ const STOPWORDS = new Set([
   'dal', 'dallo', 'dalla', 'dai', 'dagli', 'dalle',
   'nel', 'nello', 'nella', 'nei', 'negli', 'nelle',
   'sul', 'sullo', 'sulla', 'sui', 'sugli', 'sulle',
+  // Ausiliari: "dove posso metterla" e "dove si possono mettere" sono la stessa domanda.
+  'si', 'posso', 'puo', 'può', 'possono',
 ]);
 
 function normalizeKwTokens(kw) {
@@ -136,6 +150,10 @@ function normalizeKwTokens(kw) {
     casette: 'casa', casetta: 'casa',
     prezzi: 'prezzo', costi: 'costo', costa: 'costo', costano: 'costo',
     vendite: 'vendita', occasioni: 'occasione',
+    // Collocazione: tutte le forme chiedono la stessa cosa.
+    metterla: 'mettere', metterle: 'mettere', installare: 'mettere', installarla: 'mettere',
+    installarle: 'mettere', collocare: 'mettere', collocarla: 'mettere', posizionare: 'mettere',
+    posizionarla: 'mettere', piazzare: 'mettere', piazzarla: 'mettere',
   };
   return new Set(
     kw.toLowerCase().split(/[\s-]+/).filter(Boolean)
@@ -152,6 +170,7 @@ function getPublishedNormSets() {
   const sets = [];
   for (const pubKw of getPublishedKeywords()) sets.push(normalizeKwTokens(pubKw));
   for (const slug of getPublishedSlugs()) sets.push(normalizeKwTokens(slug));
+  for (const slug of getMergedSlugs()) sets.push(normalizeKwTokens(slug));
   return sets;
 }
 

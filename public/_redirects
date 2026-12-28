@@ -36,6 +36,13 @@
 # Privacy URL diverso → unificato a /privacy
 /privacy-policy /privacy  301
 
+# === Articoli doppi uniti nella guida più forte (28 dicembre 2026) ===
+# Rispondevano tutti a "dove si può mettere una casa mobile" e si facevano concorrenza.
+# keyword-research.mjs legge queste righe: le keyword unite qui non vengono riscritte.
+/guide-acquisto/casa-mobile-dove-posso-metterla /guide-acquisto/casa-mobile-dove-si-puo-mettere  301
+/guide-acquisto/case-mobili-dove-si-possono-mettere /guide-acquisto/casa-mobile-dove-si-puo-mettere  301
+/trasporto/case-mobili-dove-si-possono-installare /guide-acquisto/casa-mobile-dove-si-puo-mettere  301
+
 # === Pagine pillar principali — STESSA URL nel nuovo sito, nessun redirect necessario ===
 # /normativa, /prezzi, /vivere, /marche, /trasporto, /chi-siamo, /contatti
 # Tutte esistono identiche, Google le ricrawlerà e troverà la nuova versione (più ricca)

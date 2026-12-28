@@ -2,6 +2,22 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import fs from 'node:fs';
+
+// Sitemap: lastmod è la data scritta nell'articolo, non quella del build.
+// Con new Date() ogni pubblicazione diceva a Google che tutte le pagine erano
+// cambiate oggi, e un lastmod non credibile viene ignorato. Le pagine senza una
+// data propria (home, pillar, strumenti) restano senza lastmod.
+const dir = new URL('./src/content/articoli/', import.meta.url);
+const dateArticoli = new Map();
+for (const f of fs.readdirSync(dir)) {
+  if (!f.endsWith('.mdx')) continue;
+  const testo = fs.readFileSync(new URL(f, dir), 'utf-8');
+  const campo = (nome) => testo.match(new RegExp(`^${nome}:\\s*"?([^"\\n]+?)"?\\s*$`, 'm'))?.[1];
+  const percorso = campo('legacyPath') ?? `/${campo('pillar')}/${campo('slug') ?? f.replace('.mdx', '')}`;
+  const data = campo('dataAggiornamento') ?? campo('dataPubblicazione');
+  if (data) dateArticoli.set(percorso, new Date(data).toISOString());
+}
 
 export default defineConfig({
   site: 'https://www.casemobiliusate.com',
@@ -22,10 +38,11 @@ export default defineConfig({
     sitemap({
       changefreq: 'weekly',
       priority: 0.7,
-      lastmod: new Date(),
       filter: (page) => !page.includes('/draft/') && !page.includes('/admin') && !page.includes('/grazie') && !page.includes('/404'),
       serialize(item) {
         const url = item.url;
+        const data = dateArticoli.get(new URL(url).pathname.replace(/\/$/, ''));
+        if (data) item.lastmod = data;
         if (url === 'https://www.casemobiliusate.com/' || url === 'https://www.casemobiliusate.com') {
           item.priority = 1.0;
           item.changefreq = 'daily';

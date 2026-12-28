@@ -28,7 +28,7 @@ export async function GET(context: APIContext) {
   });
 
   return rss({
-    title: 'CaseMobiliUsate.com — Guide tecniche, normative, prezzi reali',
+    title: 'CaseMobiliUsate.com: guide tecniche, normative, prezzi reali',
     description:
       'Tutti i nuovi articoli pubblicati: normativa, prezzi, marche, trasporto, vivere in casa mobile, dove metterle. Sito informativo indipendente curato da Andrea Bressan.',
     site: context.site ?? 'https://www.casemobiliusate.com',

@@ -140,7 +140,7 @@ function htmlToMarkdown(html, urlPath) {
     '',
     `URL: ${SITE}${urlPath}`,
     updated ? `Ultimo aggiornamento: ${updated.slice(0, 10)}` : '',
-    'Fonte: CaseMobiliUsate.com — CMU Edizioni. Contenuto tecnico indipendente, nessuna vendita.',
+    'Fonte: CaseMobiliUsate.com, CMU Edizioni. Contenuto tecnico indipendente, nessuna vendita.',
     '',
     '---',
     '',
