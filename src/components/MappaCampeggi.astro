@@ -1,0 +1,468 @@
+---
+/**
+ * Mappa dei campeggi: a sinistra la carta, a destra (sotto, sul telefono) zone, aree e scheda dell'area.
+ * I segnaposto vicini si raggruppano; un tocco su un gruppo lo apre. Le stesse aree si raggiungono
+ * anche dall'elenco, quindi la mappa si usa per intero da tastiera e con lettore di schermo.
+ * Le schede complete delle aree non in anteprima si aprono con l'iscrizione alla newsletter.
+ */
+import campeggiData from '~/data/campeggi.json';
+
+const ZONE: [string, string[]][] = [
+  ['Laghi del Nord', ['Lago di Garda', 'Garda Trentino', 'Lago Maggiore lato piemontese', "Lago d'Orta", 'Lago di Como', "Lago d'Iseo"]],
+  ['Veneto e Friuli', ['Veneto litorale']],
+  ['Alpi', ['Dolomiti', "Valle d'Aosta", 'Valli alpine piemontesi']],
+  ['Liguria', ['Liguria']],
+  ['Romagna e Marche', ['Riviera Romagnola', 'Lidi ferraresi', 'Marche costa']],
+  ['Toscana e Umbria', ['Toscana costa', 'Lago Trasimeno']],
+  ['Lazio', ['Lazio costa']],
+  ['Abruzzo e Molise', ['Costa Abruzzo', 'Abruzzo interno', 'Costa Molise']],
+  ['Campania e Basilicata', ['Cilento', 'Penisola Sorrentina', 'Campi Flegrei', 'Costa Ionica Basilicata', 'Costa Tirrenica Basilicata']],
+  ['Puglia', ['Salento', 'Gargano', 'Salento entroterra']],
+  ['Calabria', ['Calabria Tirrenica', 'Calabria Ionica', 'Calabria interno']],
+  ['Sicilia', ['Sicilia costa nord', 'Sicilia costa sud-est', 'Sicilia costa nord-ovest']],
+  ['Sardegna', ['Sardegna costa nord-est', 'Sardegna costa est', 'Sardegna costa sud', 'Sardegna costa nord-ovest', 'Sardegna costa sud-est']],
+];
+const senzaZona = campeggiData.areas.filter((a) => !ZONE.some(([, m]) => m.includes(a.macroArea)));
+if (senzaZona.length) throw new Error(`Mappa: aree senza zona: ${senzaZona.map((a) => a.nome).join(', ')}`);
+
+const dati = {
+  zone: ZONE.map(([nome]) => nome),
+  aree: campeggiData.areas.map((a) => ({ ...a, zona: ZONE.findIndex(([, m]) => m.includes(a.macroArea)) })),
+};
+const chiuse = campeggiData.areas.filter((a) => !a.preview).length;
+const totale = campeggiData.areas.length;
+---
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+<section class="mc" aria-label="Mappa interattiva dei campeggi">
+  <div class="mc-carta">
+    <div id="mappa" role="application" aria-label="Carta dell'Italia con le aree dei campeggi"></div>
+    <p class="mc-avviso" id="mc-avviso" hidden></p>
+  </div>
+  <div class="mc-pannello">
+    <label class="mc-filtro">
+      <input type="checkbox" id="mc-tutto-anno" />
+      <span>Solo aperti tutto l'anno</span>
+    </label>
+    <div class="mc-corpo" id="mc-corpo" aria-live="polite">
+      <p class="mc-attesa">La mappa si sta aprendo.</p>
+    </div>
+  </div>
+</section>
+<ul class="mc-legenda">
+  <li><span class="mc-segno" style="--c:var(--color-forest-600)"></span>almeno metà aperti tutto l'anno</li>
+  <li><span class="mc-segno" style="--c:var(--color-brass-600)"></span>più stagionali</li>
+  <li data-solo-chiusa><span class="mc-segno mc-segno-vuoto" style="--c:var(--color-forest-600)"></span>scheda da sbloccare</li>
+</ul>
+<noscript><p>Per usare la mappa serve JavaScript. I numeri di ogni regione sono nella tabella qui sotto.</p></noscript>
+
+<p class="mc-aperta" id="mc-aperta" role="status" hidden></p>
+
+<section id="lock-overlay" class="sblocco my-8 p-5 md:p-8 rounded-2xl border" style="background-color:var(--color-linen-50);border-color:var(--color-brass-300)">
+  <div>
+    <div class="eyebrow mb-3">Mappa completa · sblocca</div>
+    <h2 class="m-0 mb-3 text-2xl" style="font-family:var(--font-display);color:var(--color-forest-800)">{chiuse} aree extra ti aspettano</h2>
+    <p class="text-base m-0" style="color:var(--color-ink-700)">
+      {totale - chiuse} aree hanno già la scheda completa. Iscrivendoti alla newsletter apri anche le altre {chiuse}: prezzo della piazzola, stagione, quanti campeggi accettano privati. Si sbloccano appena invii il modulo.
+    </p>
+    <p class="text-sm mt-4 mb-0" style="color:var(--color-ink-500)">Una mail al mese, niente spam, disiscrizione con un click.</p>
+  </div>
+  {/* Modulo nostro, stessi campi del modulo AWeber: nessuno script e nessun cookie di terzi prima dell'invio */}
+  <form id="modulo-sblocco" class="mc-modulo" method="post" action="https://www.aweber.com/scripts/addlead.pl" accept-charset="UTF-8">
+    <input type="hidden" name="meta_web_form_id" value="582205026" />
+    <input type="hidden" name="meta_split_id" value="" />
+    <input type="hidden" name="listname" value="awlist6873305" />
+    <input type="hidden" name="redirect" value="https://www.casemobiliusate.com/mappa-campeggi#mappa" />
+    <input type="hidden" name="meta_adtracking" value="My_Web_Form" />
+    <input type="hidden" name="meta_message" value="1" />
+    <input type="hidden" name="meta_required" value="name,email,custom GDPR" />
+    <input type="hidden" name="meta_tooltip" value="" />
+    <label for="sblocco-nome">Nome</label>
+    <input id="sblocco-nome" type="text" name="name" autocomplete="given-name" required />
+    <label for="sblocco-email">Email</label>
+    <input id="sblocco-email" type="email" name="email" autocomplete="email" inputmode="email" required />
+    <div class="mc-consenso">
+      <input id="sblocco-gdpr" type="checkbox" name="custom GDPR" value="yes" required />
+      <label for="sblocco-gdpr">Accetto la <a href="/privacy">privacy policy</a> e il trattamento dei dati secondo il GDPR.</label>
+    </div>
+    <button class="btn-primary" type="submit" name="submit" value="Voglio restare aggiornato sulle case mobili">Sblocca la mappa</button>
+  </form>
+</section>
+
+<script type="application/json" id="mc-dati" is:inline set:html={JSON.stringify(dati).replace(/</g, '\\u003c')} />
+<script is:inline defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+  interface Area {
+    id: string; nome: string; regione: string; macroArea: string; lat: number; lng: number; zona: number; preview: boolean;
+    totaleStrutture: number; tuttoAnno: number; accettaPrivati: number; prezzoPiazzolaMin: number; prezzoPiazzolaMax: number;
+    stagioneTipica: string; highlights: string;
+  }
+  const CHIAVE = 'cmu_mappa_unlocked';
+  const APPENA = 'cmu_mappa_appena';
+  const { zone, aree } = JSON.parse(document.getElementById('mc-dati')!.textContent!) as { zone: string[]; aree: Area[] };
+  const corpo = document.getElementById('mc-corpo')!;
+  const avviso = document.getElementById('mc-avviso')!;
+  const filtro = document.getElementById('mc-tutto-anno') as HTMLInputElement;
+  const modulo = document.getElementById('modulo-sblocco') as HTMLFormElement;
+  const mosse = () => document.documentElement.classList.contains('muovi');
+  const stretto = () => window.matchMedia('(max-width: 899px)').matches;
+
+  let sbloccata = false;
+  const leggiSblocco = () => { try { return localStorage.getItem(CHIAVE) === '1'; } catch { return sbloccata; } };
+  const aperta = (a: Area) => a.preview || sbloccata;
+  const conta = (a: Area) => (filtro.checked ? a.tuttoAnno : a.totaleStrutture);
+  const somma = (elenco: Area[]) => elenco.reduce((s, a) => s + conta(a), 0);
+  const euro = (n: number) => n.toLocaleString('it-IT', { useGrouping: true }).replace(/^(\d)(\d{3})$/, '$1.$2');
+  const colore = (tuttoAnno: number, totale: number) => (tuttoAnno * 2 >= totale ? 'var(--color-forest-600)' : 'var(--color-brass-600)');
+  const quanti = (n: number) => (n === 1 ? '1 campeggio' : `${n} campeggi`);
+
+  let zona = -1;
+  let scelta: Area | null = null;
+  let mappa: any = null;
+  let strato: any = null;
+  let L: any = null;
+  let primaVolta = true;
+
+  // Pannello: zone, poi aree della zona, poi scheda dell'area
+  function el(tag: string, classe = '', testo = '') {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (testo) e.textContent = testo;
+    return e;
+  }
+  function riga(nome: string, numero: number, azione: () => void, chiusa = false) {
+    const li = el('li');
+    const b = el('button', 'mc-riga') as HTMLButtonElement;
+    b.type = 'button';
+    const n = el('span', 'mc-riga-nome', nome);
+    const num = el('span', 'mc-riga-num', String(numero));
+    num.setAttribute('aria-label', quanti(numero));
+    b.append(n);
+    if (chiusa) {
+      const l = el('span', 'mc-lucchetto');
+      l.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h.5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H4Zm1.6 0h4.8V5a2.4 2.4 0 0 0-4.8 0v2Z" fill="currentColor"/></svg><span class="sr-only">scheda da sbloccare</span>';
+      b.append(l);
+    }
+    b.append(num);
+    b.addEventListener('click', azione);
+    li.append(b);
+    return li;
+  }
+  function ritorno(testo: string, azione: () => void) {
+    const b = el('button', 'mc-ritorno', `← ${testo}`) as HTMLButtonElement;
+    b.type = 'button';
+    b.addEventListener('click', azione);
+    return b;
+  }
+  function titolo(testo: string) {
+    const t = el('p', 'mc-titolo', testo);
+    t.tabIndex = -1;
+    return t;
+  }
+  function pannello(fuoco = false) {
+    corpo.replaceChildren();
+    const foglio = el('div', 'mc-foglio');
+    if (scelta) {
+      const a = scelta;
+      foglio.append(ritorno(zone[a.zona], () => vaiZona(a.zona, true)), titolo(a.nome), el('p', 'mc-luogo', a.macroArea === a.regione ? a.regione : `${a.regione} · ${a.macroArea}`));
+      const dl = el('dl', 'mc-dati');
+      const voce = (k: string, v: string) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); };
+      voce('Campeggi', String(a.totaleStrutture));
+      voce("Aperti tutto l'anno", String(a.tuttoAnno));
+      if (aperta(a)) {
+        voce('Accettano privati', String(a.accettaPrivati));
+        voce('Piazzola, all\'anno', `${euro(a.prezzoPiazzolaMin)}–${euro(a.prezzoPiazzolaMax)} €`);
+        voce('Stagione', a.stagioneTipica);
+        foglio.append(dl, el('p', 'mc-nota', a.highlights));
+        const info = el('a', 'mc-azione', "Chiedi informazioni su quest'area") as HTMLAnchorElement;
+        info.href = `mailto:info@casemobiliusate.com?subject=${encodeURIComponent(`Info area ${a.nome}`)}&body=${encodeURIComponent(`Salve,\n\nmi interessano informazioni sui campeggi nell'area ${a.nome} (${a.regione}).\n\nGrazie.`)}`;
+        foglio.append(info);
+      } else {
+        foglio.append(dl, el('p', 'mc-nota', 'Prezzo della piazzola, stagione e campeggi che accettano privati si aprono con l\'iscrizione gratuita alla newsletter.'));
+        const b = el('button', 'btn-primary mc-sblocca', 'Sblocca questa scheda') as HTMLButtonElement;
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          document.getElementById('lock-overlay')!.scrollIntoView({ behavior: mosse() ? 'smooth' : 'auto', block: stretto() ? 'start' : 'center' });
+          document.getElementById('sblocco-nome')!.focus({ preventScroll: true });
+        });
+        foglio.append(b);
+      }
+    } else if (zona >= 0) {
+      const elenco = aree.filter((a) => a.zona === zona && conta(a) > 0).sort((x, y) => conta(y) - conta(x) || x.nome.localeCompare(y.nome, 'it'));
+      foglio.append(ritorno('Tutta Italia', () => vaiZona(-1, true)), titolo(zone[zona]), el('p', 'mc-luogo', `${quanti(somma(elenco))}${filtro.checked ? " aperti tutto l'anno" : ''} in ${elenco.length === 1 ? "un'area" : `${elenco.length} aree`}`));
+      const ul = el('ul', 'mc-righe');
+      elenco.forEach((a) => ul.append(riga(a.nome, conta(a), () => vaiArea(a, true), !aperta(a))));
+      foglio.append(ul);
+    } else {
+      foglio.append(titolo('Scegli una zona'), el('p', 'mc-luogo', `${quanti(somma(aree))}${filtro.checked ? " aperti tutto l'anno" : ''} in tutta Italia`));
+      const ul = el('ul', 'mc-righe mc-righe-zone');
+      zone.forEach((nome, i) => {
+        const n = somma(aree.filter((a) => a.zona === i));
+        if (n) ul.append(riga(nome, n, () => vaiZona(i, true)));
+      });
+      foglio.append(ul);
+    }
+    corpo.append(foglio);
+    corpo.scrollTop = 0;
+    if (fuoco) corpo.querySelector<HTMLElement>('.mc-titolo')?.focus({ preventScroll: true });
+    // Sul telefono la scheda sta sotto la carta: se è fuori dallo schermo la si porta in vista
+    if (fuoco && stretto()) {
+      const r = corpo.getBoundingClientRect();
+      if (r.top > window.innerHeight - 220) window.scrollBy({ top: r.top - window.innerHeight + 340, behavior: mosse() ? 'smooth' : 'auto' });
+    }
+  }
+
+  // Carta
+  const ITALIA: [[number, number], [number, number]] = [[36.6, 6.6], [46.9, 18.6]];
+  function inquadra(elenco: Area[] | null) {
+    if (!mappa) return;
+    const confini = elenco ? L.latLngBounds(elenco.map((a) => [a.lat, a.lng])) : L.latLngBounds(ITALIA);
+    const opzioni = { padding: elenco ? [48, 48] : [6, 6], maxZoom: 11, duration: 0.9 };
+    if (mosse()) mappa.flyToBounds(confini, opzioni);
+    else mappa.fitBounds(confini, { ...opzioni, animate: false });
+  }
+  function vaiZona(i: number, fuoco = false) {
+    zona = i;
+    scelta = null;
+    pannello(fuoco);
+    const elenco = i < 0 ? null : aree.filter((a) => a.zona === i && conta(a) > 0);
+    inquadra(elenco);
+    disegna();
+  }
+  function vaiArea(a: Area, fuoco = false) {
+    zona = a.zona;
+    scelta = a;
+    pannello(fuoco);
+    if (mappa) {
+      const z = Math.max(mappa.getZoom(), 9);
+      if (z === mappa.getZoom()) mappa.panTo([a.lat, a.lng], { animate: mosse(), duration: 0.6 });
+      else if (mosse()) mappa.flyTo([a.lat, a.lng], z, { duration: 0.9 });
+      else mappa.setView([a.lat, a.lng], z, { animate: false });
+      disegna();
+    }
+  }
+  function segnaposto(gruppo: Area[], ordine: number) {
+    const n = somma(gruppo);
+    const una = gruppo.length === 1 ? gruppo[0] : null;
+    const tinta = colore(gruppo.reduce((s, a) => s + a.tuttoAnno, 0), gruppo.reduce((s, a) => s + a.totaleStrutture, 0));
+    const lato = una ? 34 : Math.round(Math.min(54, 28 + Math.sqrt(n) * 3.4));
+    const classi = ['mc-pin', una ? 'mc-pin-area' : 'mc-pin-gruppo', una && !aperta(una) ? 'mc-pin-chiuso' : '', una && una === scelta ? 'mc-pin-scelto' : ''].filter(Boolean).join(' ');
+    const lat = gruppo.reduce((s, a) => s + a.lat, 0) / gruppo.length;
+    const lng = gruppo.reduce((s, a) => s + a.lng, 0) / gruppo.length;
+    const nome = una ? `${una.nome}, ${quanti(n)}` : `${gruppo.length} aree vicine, ${quanti(n)}`;
+    const m = L.marker([lat, lng], {
+      title: nome,
+      riseOnHover: true,
+      keyboard: false, // da tastiera le stesse aree stanno nell'elenco accanto
+      zIndexOffset: una && una === scelta ? 1000 : 0,
+      icon: L.divIcon({
+        className: 'mc-icona',
+        html: `<span class="${classi}" style="--c:${tinta};--l:${lato}px;--r:${primaVolta ? ordine * 22 : 0}ms"><b>${n}</b></span>`,
+        iconSize: [Math.max(44, lato), Math.max(44, lato)],
+        // La goccia tocca il luogo con la punta, il cerchio sta al centro delle sue aree
+        ...(una ? { iconAnchor: [22, 22 + Math.round(lato * 0.71)] } : {}),
+      }),
+    });
+    m.on('click', () => {
+      if (una) return vaiArea(una, true);
+      zona = gruppo.every((a) => a.zona === gruppo[0].zona) ? gruppo[0].zona : -1;
+      scelta = null;
+      pannello();
+      inquadra(gruppo);
+    });
+    return m;
+  }
+  function disegna() {
+    if (!mappa) return;
+    strato.clearLayers();
+    const z = mappa.getZoom();
+    const gruppi: { x: number; y: number; aree: Area[] }[] = [];
+    const visibili = aree.filter((a) => conta(a) > 0).sort((a, b) => conta(b) - conta(a));
+    for (const a of visibili) {
+      const p = mappa.project([a.lat, a.lng], z);
+      // Aree della stessa zona si uniscono volentieri; di zone diverse solo se si coprirebbero
+      const vicino = a === scelta ? undefined : gruppi.find((g) => g.aree[0] !== scelta && Math.hypot(g.x - p.x, g.y - p.y) < (g.aree[0].zona === a.zona ? 48 : 35));
+      if (vicino) vicino.aree.push(a);
+      else gruppi.push({ x: p.x, y: p.y, aree: [a] });
+    }
+    gruppi.sort((a, b) => a.y - b.y).forEach((g, i) => strato.addLayer(segnaposto(g.aree, i)));
+    primaVolta = false;
+  }
+  let spegni = 0;
+  function dillo(testo: string, dura = 1600) {
+    avviso.textContent = testo;
+    avviso.hidden = false;
+    window.clearTimeout(spegni);
+    if (dura) spegni = window.setTimeout(() => { avviso.hidden = true; }, dura);
+  }
+  function apriCarta() {
+    L = (window as any).L;
+    const contenitore = document.getElementById('mappa')!;
+    mappa = L.map(contenitore, { minZoom: 4.75, maxZoom: 13, zoomSnap: 0.25, wheelPxPerZoomLevel: 90, inertiaDeceleration: 7000, inertiaMaxSpeed: 700, scrollWheelZoom: false, maxBounds: [[33, 1], [50, 24]], maxBoundsViscosity: 0.7, zoomControl: false });
+    L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Avvicina', zoomOutTitle: 'Allontana' }).addTo(mappa);
+    mappa.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      maxZoom: 18,
+    }).addTo(mappa);
+    strato = L.layerGroup().addTo(mappa);
+    mappa.fitBounds(ITALIA, { padding: [6, 6], animate: false });
+    disegna();
+    mappa.on('zoomend', disegna);
+
+    // Rotella: di norma scorre la pagina. Con Ctrl o Cmd, o dopo un clic sulla carta, avvicina
+    mappa.on('click', () => mappa.scrollWheelZoom.enable());
+    contenitore.addEventListener('mouseleave', () => mappa.scrollWheelZoom.disable());
+    contenitore.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) { e.preventDefault(); mappa.scrollWheelZoom.enable(); }
+      else if (!mappa.scrollWheelZoom.enabled()) dillo('Clicca sulla mappa per usare la rotella');
+    }, { passive: false, capture: true });
+
+    let largo = contenitore.clientWidth;
+    new ResizeObserver(() => {
+      if (contenitore.clientWidth === largo) return;
+      largo = contenitore.clientWidth;
+      mappa.invalidateSize({ animate: false });
+      if (!scelta && zona < 0) mappa.fitBounds(ITALIA, { padding: [6, 6], animate: false });
+    }).observe(contenitore);
+  }
+
+  // Sblocco
+  function mostraStato() {
+    sbloccata = leggiSblocco();
+    document.getElementById('lock-overlay')!.hidden = sbloccata;
+    document.querySelectorAll<HTMLElement>('[data-solo-chiusa]').forEach((e) => { e.hidden = sbloccata; });
+    let appena = false;
+    try { appena = sessionStorage.getItem(APPENA) === '1'; } catch { /* resta senza avviso */ }
+    const riquadro = document.getElementById('mc-aperta')!;
+    riquadro.hidden = !(sbloccata && appena);
+    if (!riquadro.hidden) riquadro.textContent = `Mappa sbloccata: tutte le ${aree.length} aree hanno la scheda completa. Se ti arriva una mail di conferma, aprila per completare l'iscrizione alla newsletter.`;
+  }
+  // L'evento parte solo se il browser ha già accettato nome, email e consenso
+  modulo.addEventListener('submit', () => {
+    sbloccata = true;
+    try { localStorage.setItem(CHIAVE, '1'); sessionStorage.setItem(APPENA, '1'); } catch { /* lo sblocco vale per questa visita */ }
+    const b = modulo.querySelector('button')!;
+    b.textContent = 'Invio in corso';
+  });
+  // Chi torna indietro dopo l'invio ritrova la pagina com'era: va aggiornata
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    modulo.querySelector('button')!.textContent = 'Sblocca la mappa';
+    mostraStato();
+    pannello();
+    disegna();
+  });
+
+  filtro.addEventListener('change', () => {
+    if (scelta && conta(scelta) === 0) scelta = null;
+    pannello();
+    disegna();
+  });
+  document.querySelector('.mc')!.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key !== 'Escape' || (!scelta && zona < 0)) return;
+    if (scelta) vaiZona(scelta.zona, true);
+    else vaiZona(-1, true);
+  });
+
+  mostraStato();
+  pannello();
+  let tentativi = 0;
+  (function aspetta() {
+    if ((window as any).L) return apriCarta();
+    if (++tentativi > 40) return dillo("La carta non si è caricata. Zone e aree restano consultabili dall'elenco.", 0);
+    window.setTimeout(aspetta, 200);
+  })();
+</script>
+
+<style is:global>
+  .mc { display: grid; margin-top: 2rem; border: 1px solid var(--color-linen-300); border-radius: 1rem; overflow: hidden; background: #fff; }
+  .mc-carta { position: relative; min-width: 0; }
+  .mc-carta > #mappa { height: clamp(20rem, 52svh, 27rem); width: 100%; background: var(--color-linen-100); font-family: var(--font-sans); z-index: 0; scroll-margin-top: 6.5rem; }
+  /* La carta prende i toni del sito, così i segnaposto si leggono subito */
+  .mc-carta .leaflet-tile-pane { filter: sepia(0.28) saturate(0.62) brightness(1.03); }
+  /* Un pixel di sovrapposizione: senza, tra un riquadro e l'altro della carta resta un filo bianco */
+  .mc-carta #mappa img.leaflet-tile { width: 257px !important; height: 257px !important; mix-blend-mode: normal; }
+  .mc-carta .leaflet-control-zoom a { width: 2.75rem; height: 2.75rem; line-height: 2.75rem; color: var(--color-forest-800); }
+  .mc-carta .leaflet-control-attribution { font-size: 0.75rem; }
+  .mc-avviso { position: absolute; inset: 1rem 1rem auto; z-index: 500; margin: 0 auto; width: fit-content; max-width: calc(100% - 2rem); padding: 0.6rem 1rem; border-radius: 0.5rem; background: var(--color-forest-800); color: var(--color-paper); font-size: 0.875rem; text-align: center; pointer-events: none; }
+
+  .mc-icona { display: grid !important; place-items: center; background: none; border: 0; }
+  .mc-pin { display: grid; place-items: center; width: var(--l); height: var(--l); border: 2px solid #fff; background: var(--c); color: #fff; box-shadow: 0 3px 10px -2px rgba(20, 26, 17, 0.45); font-variant-numeric: lining-nums tabular-nums; }
+  .mc-pin b { font-size: 0.8125rem; font-weight: 700; line-height: 1; }
+  .mc-pin-gruppo { border-radius: 50%; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 26%, transparent), 0 3px 10px -2px rgba(20, 26, 17, 0.45); }
+  .mc-pin-gruppo b { font-size: 0.9375rem; }
+  .mc-pin-area { border-radius: 50% 50% 50% 0; rotate: -45deg; }
+  .mc-pin-area b { rotate: 45deg; }
+  .mc-pin-chiuso { background: #fff; color: var(--c); border-color: var(--c); }
+  .mc-pin-scelto { background: var(--color-forest-900); color: #fff; border-color: var(--color-brass-300); scale: 1.25; }
+
+  .mc-pannello { display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--color-linen-200); }
+  .mc-filtro { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0 1.125rem; border-bottom: 1px solid var(--color-linen-200); background: var(--color-linen-50); font-size: 0.9375rem; font-weight: 600; color: var(--color-forest-800); cursor: pointer; }
+  .mc-filtro input { appearance: none; flex-shrink: 0; position: relative; width: 2.75rem; height: 1.5rem; border-radius: 1rem; background: var(--color-ink-500); cursor: pointer; transition: background-color 0.25s; }
+  .mc-filtro input::after { content: ''; position: absolute; top: 0.1875rem; left: 0.1875rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: #fff; transition: translate 0.25s; }
+  .mc-filtro input:checked { background: var(--color-forest-600); }
+  .mc-filtro input:checked::after { translate: 1.25rem; }
+  .mc-filtro input:focus-visible { outline: 3px solid var(--color-brass-400); outline-offset: 2px; }
+  .mc-corpo { min-width: 0; }
+  .mc-foglio { padding: 1.125rem; }
+  .mc-attesa { margin: 0; padding: 1.125rem; color: var(--color-ink-500); }
+  .mc-titolo { margin: 0; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2; color: var(--color-forest-800); outline: none; }
+  .mc-luogo { margin: 0.25rem 0 0; font-size: 0.9375rem; color: var(--color-ink-500); }
+  .mc-ritorno { display: inline-flex; align-items: center; min-height: 2.75rem; margin: -0.625rem 0 0.25rem; padding: 0; border: 0; background: none; font: inherit; font-size: 0.9375rem; color: var(--color-brass-600); cursor: pointer; }
+  .mc-ritorno:hover { color: var(--color-forest-800); }
+  .mc-righe { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+  .mc-riga { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; min-height: 2.875rem; padding: 0.4rem 0; border: 0; border-top: 1px solid var(--color-linen-200); background: none; font: inherit; font-size: 1rem; line-height: 1.3; text-align: left; color: var(--color-forest-800); cursor: pointer; }
+  .mc-riga-nome { min-width: 0; }
+  .mc-lucchetto { flex-shrink: 0; margin-left: auto; line-height: 0; color: var(--color-ink-300); }
+  .mc-riga-num { flex-shrink: 0; min-width: 2rem; padding: 0.15rem 0.5rem; border-radius: 1rem; background: var(--color-forest-50); font-size: 0.875rem; font-weight: 600; text-align: center; font-variant-numeric: lining-nums tabular-nums; transition: background-color 0.2s, color 0.2s; }
+  .mc-riga:hover .mc-riga-num, .mc-riga:focus-visible .mc-riga-num { background: var(--color-forest-700); color: #fff; }
+  .mc-dati { margin: 1rem 0 0; }
+  .mc-dati > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--color-linen-200); }
+  .mc-dati dt { flex-shrink: 0; font-size: 0.9375rem; color: var(--color-ink-500); }
+  .mc-dati dd { margin: 0; font-weight: 600; text-align: right; color: var(--color-forest-800); }
+  .mc-nota { margin: 0.75rem 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-700); }
+  .mc-azione { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0.5rem; font-size: 0.9375rem; font-weight: 600; }
+  .mc-sblocca { width: 100%; margin-top: 1rem; border: 0; cursor: pointer; }
+
+  .mc-legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; list-style: none; margin: 0.875rem 0 0; padding: 0; font-size: 0.875rem; color: var(--color-ink-700); }
+  .mc-legenda li { display: flex; align-items: center; gap: 0.5rem; }
+  .mc-legenda li[hidden] { display: none; }
+  .mc-segno { width: 0.875rem; height: 0.875rem; border-radius: 50%; border: 2px solid var(--c); background: var(--c); }
+  .mc-segno-vuoto { background: #fff; }
+  .mc-aperta { margin: 1.25rem 0 0; padding: 0.875rem 1.125rem; border-left: 4px solid var(--color-forest-500); background: var(--color-forest-50); color: var(--color-forest-800); }
+
+  .sblocco[hidden] { display: none; }
+  .mc-modulo { display: grid; margin-top: 1.5rem; }
+  .mc-modulo > label { font-size: 0.9375rem; font-weight: 600; color: var(--color-forest-800); }
+  .mc-modulo > input:not([type='hidden']) { min-height: 3rem; margin: 0.3rem 0 0.9rem; padding: 0 0.875rem; border: 1px solid var(--color-ink-500); border-radius: 0.375rem; background: #fff; font: inherit; font-size: 1rem; color: var(--color-ink-900); }
+  .mc-modulo :is(input, button):focus-visible { outline: 3px solid var(--color-brass-400); outline-offset: 1px; }
+  .mc-consenso { display: flex; align-items: flex-start; gap: 0.75rem; margin: 0.1rem 0 1rem; font-size: 0.9375rem; line-height: 1.45; }
+  .mc-consenso input { flex-shrink: 0; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--color-forest-700); }
+  .mc-consenso a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
+  .mc-modulo button { border: 0; cursor: pointer; }
+
+  @media (min-width: 560px) and (max-width: 899px) {
+    .mc-righe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  }
+  @media (max-width: 559px) {
+    .mc-righe-zone { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+    .mc-righe-zone .mc-riga { height: 100%; font-size: 0.9375rem; }
+  }
+  @media (min-width: 900px) {
+    .mc { grid-template-columns: minmax(0, 1fr) 21rem; height: clamp(30rem, 74vh, 42rem); }
+    .mc-carta > #mappa { height: 100%; }
+    .mc-pannello { min-height: 0; border-top: 0; border-left: 1px solid var(--color-linen-200); }
+    .mc-corpo { flex: 1; min-height: 0; overflow-y: auto; }
+    .mc-righe-zone .mc-riga { min-height: 2.375rem; padding-block: 0.25rem; }
+  }
+  @media (min-width: 820px) { .mc-modulo { margin-top: 0; } }
+
+  html.muovi .mc-pin { animation: mc-spunta 0.55s var(--r, 0ms) cubic-bezier(0.34, 1.7, 0.5, 1) backwards; transition: scale 0.35s cubic-bezier(0.34, 1.7, 0.5, 1); }
+  html.muovi .mc-foglio { animation: mc-foglio 0.4s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  @media (hover: hover) { html.muovi .mc-icona:hover .mc-pin:not(.mc-pin-scelto) { scale: 1.12; } }
+  @keyframes mc-spunta { from { opacity: 0; scale: 0.3; } }
+  @keyframes mc-foglio { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+</style>

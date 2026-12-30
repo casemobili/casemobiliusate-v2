@@ -11,7 +11,7 @@ import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 import ArticleCard from '~/components/ArticleCard.astro';
 
 const correlati = [
-  { href: '/dove-mettere/campeggi-aperti-tutto-anno', category: 'Dove Mettere', title: 'Campeggi aperti tutto l\'anno: panoramica per regione', excerpt: '~200 strutture italiane, distribuzione 9 cluster, prezzi piazzola, lista d\'attesa per zone premium.', readTime: '7 min' },
+  { href: '/dove-mettere/campeggi-aperti-tutto-anno', category: 'Dove Mettere', title: 'Campeggi aperti tutto l\'anno: panoramica per regione', excerpt: '126 strutture contate sulla mappa, distribuzione 9 cluster, prezzi piazzola, lista d\'attesa per zone premium.', readTime: '7 min' },
   { href: '/dove-mettere/casa-mobile-terreno-privato', category: 'Dove Mettere', title: 'Casa mobile su terreno privato: cosa serve davvero', excerpt: '4 casi legali, 4 abusivismi. Iter 8-14 mesi. Costi 17-42k € oltre alla casa mobile.', readTime: '9 min' },
   { href: '/dove-mettere/casa-mobile-agriturismo', category: 'Dove Mettere', title: 'Casa mobile in agriturismo: la via meno conosciuta', excerpt: '~200 strutture autorizzate. Prezzi 30-50% sotto campeggio. Toscana, Umbria, Marche.', readTime: '8 min' },
 ];
@@ -19,7 +19,7 @@ const correlati = [
 const url = '/dove-mettere';
 const fullUrl = `https://www.casemobiliusate.com${url}`;
 const title = 'Dove mettere una casa mobile in Italia (legalmente): 4 opzioni reali';
-const description = 'Campeggi (~200 aperti tutto l\'anno), terreno privato edificabile, agriturismo autorizzato, terreno agricolo IAP..';
+const description = 'Campeggi (126 aperti tutto l\'anno), terreno privato edificabile, agriturismo autorizzato, terreno agricolo IAP..';
 
 const toc = [
   { id: 'campeggio', label: 'In campeggio (la via maestra)' },
@@ -27,14 +27,14 @@ const toc = [
   { id: 'terreno-agricolo', label: 'Su terreno agricolo' },
   { id: 'agriturismo', label: 'In agriturismo' },
   { id: 'lago-mare-montagna', label: 'Lago, mare, montagna: dove conviene' },
-  { id: 'tutto-anno', label: 'Campeggi aperti tutto l\'anno (i 200 in Italia)' },
+  { id: 'tutto-anno', label: 'Campeggi aperti tutto l\'anno (i 126 della mappa)' },
   { id: 'domande-frequenti', label: 'Domande frequenti' },
 ];
 const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 
 const faq = [
   { q: 'Dove è davvero legale mettere una casa mobile in Italia?', a: 'In ordine di chiarezza giuridica: <strong>1) Campeggi e villaggi turistici</strong> aperti, fuori dalla nuova costruzione alle condizioni dell\'art. 3 del DPR 380/2001, è la via maestra; <strong>2) Terreno privato edificabile</strong> con permesso di costruire se installazione permanente; <strong>3) Terreno agricolo</strong> solo per uso temporaneo o per IAP con esigenze produttive (no abitazione stabile); <strong>4) Agriturismi</strong> con autorizzazioni specifiche del Comune. Casi grigi: terreni vincolati, zone sismiche, aree protette.' },
-  { q: 'Quanti campeggi italiani sono aperti tutto l\'anno?', a: 'Circa <strong>200 strutture</strong> in tutta Italia, concentrate in Lago di Garda (~30), Toscana costa (~25), Liguria (~15), Sardegna (~20), Veneto litorale (~25), Sicilia costa (~15), Lazio costa (~10), e altre zone minori. Sono i contesti dove la residenza in casa mobile è più facile da ottenere e l\'uso annuale è praticabile.' },
+  { q: 'Quanti campeggi italiani sono aperti tutto l\'anno?', a: 'Nelle 64 aree della nostra mappa sono <strong>126 su 294</strong>: Lago di Garda 21, Veneto litorale con Lignano e Grado 16, Toscana costa 14, Sardegna 8, Liguria 8, Sicilia 6, Lazio 4, il resto in altre zone. Sono i contesti dove la residenza in casa mobile è più facile da ottenere e l\'uso annuale è praticabile.' },
   { q: 'Quanto costa una piazzola in campeggio aperto tutto l\'anno?', a: 'Range tipico annuale 2027: <strong>2.000–6.000 €</strong>. Veneto litorale e Garda: 3.500-6.000 €. Toscana e Liguria: 3.000-5.000 €. Sardegna: 2.500-4.500 €. Sicilia e Sud: 2.000-3.500 €. Sono prezzi per piazzola con servizi base inclusi (acqua, luce, raccolta rifiuti); le utenze a consumo sono spesso a parte. La location specifica del campeggio (vicino mare, vista privilegiata, prima fila) può raddoppiare il prezzo.' },
   { q: 'Su terreno privato edificabile posso davvero metterla?', a: 'Sì, con permesso di costruire se l\'installazione è permanente. La giurisprudenza è chiara: conta l\'<strong>uso reale</strong>, non i materiali. Casa mobile abitata stabilmente = nuova costruzione, soggetta a permesso edilizio. Se il terreno è edificabile, il permesso è ottenibile (con iter da geometra/architetto, costo 2.000-5.000 € + oneri urbanistici). Se il terreno NON è edificabile (agricolo, zona vincolata), il permesso è quasi mai concesso.' },
   { q: 'Su terreno agricolo cosa rischio?', a: 'Se la usi come abitazione stabile rischi l\'<strong>ordine di rimozione</strong>, una sanzione da 2.000 a 20.000 € se non la togli nei termini (art. 31, comma 4-bis, del DPR 380/2001) e la denuncia penale per abuso edilizio. Vedi <a href="/normativa/casa-mobile-terreno-agricolo">la guida dedicata terreno agricolo</a>. Eccezione: imprenditore agricolo professionale (IAP) con esigenze produttive documentate.' },
@@ -53,7 +53,7 @@ const faq = [
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Guida principale · Dove Mettere & Campeggi</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
-        "Mi sono comprato un campetto in Toscana, ci metto la casa mobile". Frase tipica che porta all'ordine di rimozione, a una sanzione fino a 20.000 € e alla denuncia penale. Le 4 opzioni davvero legali (campeggio, terreno edificabile, agriturismo autorizzato, IAP), i 4 casi che sono abusivismo edilizio, costi piazzola 2027 zona per zona e mappa interattiva dei ~200 campeggi italiani aperti tutto l'anno.
+        "Mi sono comprato un campetto in Toscana, ci metto la casa mobile". Frase tipica che porta all'ordine di rimozione, a una sanzione fino a 20.000 € e alla denuncia penale. Le 4 opzioni davvero legali (campeggio, terreno edificabile, agriturismo autorizzato, IAP), i 4 casi che sono abusivismo edilizio, costi piazzola 2027 zona per zona e mappa interattiva di 294 campeggi, 126 aperti tutto l'anno.
       </p>
       <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
@@ -67,7 +67,7 @@ const faq = [
 
       <div class="prose-article mt-8">
         <Tldr>
-          <p class="m-0">In <strong>campeggio o villaggio turistico</strong>: nessun titolo edilizio alle condizioni dell'art. 3 del DPR 380/2001, è la via maestra. Su <strong>terreno privato edificabile</strong>: permesso di costruire se permanente. Su <strong>terreno agricolo</strong>: solo uso temporaneo, mai abitazione stabile. <strong>~200 campeggi italiani</strong> aperti tutto l'anno (Garda, Toscana, Liguria, Sardegna, Veneto litorale i cluster principali). Costo piazzola annuale: <strong>2.000–6.000 €</strong>.</p>
+          <p class="m-0">In <strong>campeggio o villaggio turistico</strong>: nessun titolo edilizio alle condizioni dell'art. 3 del DPR 380/2001, è la via maestra. Su <strong>terreno privato edificabile</strong>: permesso di costruire se permanente. Su <strong>terreno agricolo</strong>: solo uso temporaneo, mai abitazione stabile. <strong>126 campeggi</strong> aperti tutto l'anno nelle 64 aree della nostra mappa (Garda, Veneto litorale, Toscana, Liguria e Sardegna le zone principali). Costo piazzola annuale: <strong>2.000–6.000 €</strong>.</p>
         </Tldr>
 
         <Indice titoli={vociIndice} forma="riquadro" />
@@ -123,16 +123,16 @@ const faq = [
         <h2 id="mappa">Mappa interattiva dei campeggi</h2>
         <p>Per esplorare tutte le aree italiane dove ci sono campeggi che accettano case mobili da privati, abbiamo costruito una <a href="/mappa-campeggi"><strong>mappa interattiva con 64 aree geografiche e dati aggregati per Comune</strong></a>: numero strutture, prezzi piazzola, stagione, tutto-anno. Mappa completa sbloccabile con iscrizione newsletter gratuita.</p>
 
-        <h2 id="tutto-anno">Campeggi aperti tutto l'anno (i 200 in Italia)</h2>
-        <p>Sono <strong>il contesto migliore</strong> per chi vuole vivere in casa mobile in modo continuativo o per stagioni lunghe (8+ mesi). Stiamo costruendo la directory geografica completa: nelle prossime settimane sarà disponibile a <strong>/dove-mettere/campeggi-aperti-tutto-anno</strong> con filtri per regione, prezzi piazzola, servizi.</p>
-        <p>Per ora, le concentrazioni principali:</p>
+        <h2 id="tutto-anno">Campeggi aperti tutto l'anno (i 126 della mappa)</h2>
+        <p>Sono <strong>il contesto migliore</strong> per chi vuole vivere in casa mobile in modo continuativo o per stagioni lunghe (8+ mesi). Zone, prezzi della piazzola e criteri per scegliere sono nella guida ai <a href="/dove-mettere/campeggi-aperti-tutto-anno">campeggi aperti tutto l'anno</a>.</p>
+        <p>Le concentrazioni principali:</p>
         <ul>
-          <li><strong>Lago di Garda</strong> (~30 strutture): Sirmione, Padenghe, Manerba, Lazise, Bardolino, Peschiera</li>
-          <li><strong>Toscana costa</strong> (~25): Marina di Bibbona, Marina di Castagneto, Vada, Cecina, Marina di Massa</li>
-          <li><strong>Veneto litorale</strong> (~25): Cavallino-Treporti, Caorle, Bibione, Lignano (parte friulana)</li>
-          <li><strong>Sardegna</strong> (~20): Cala Gonone, San Teodoro, Pula, Stintino</li>
-          <li><strong>Liguria</strong> (~15): Sestri Levante, Sanremo, Albenga, Noli</li>
-          <li><strong>Sicilia</strong> (~15): Mondello, Cefalù, Marina di Ragusa, Pozzallo</li>
+          <li><strong>Lago di Garda</strong> (21 strutture): Sirmione, Padenghe, Manerba, Lazise, Bardolino, Peschiera</li>
+          <li><strong>Toscana costa</strong> (14): Marina di Bibbona, Marina di Castagneto, Vada, Cecina, Marina di Massa, Maremma</li>
+          <li><strong>Veneto litorale</strong> (16): Cavallino-Treporti, Caorle, Bibione, e in Friuli Lignano e Grado</li>
+          <li><strong>Sardegna</strong> (8): San Teodoro, Cala Gonone, Pula, Stintino, Alghero, Villasimius</li>
+          <li><strong>Liguria</strong> (8): Sanremo, Diano Marina, Noli, Sestri Levante, Lavagna</li>
+          <li><strong>Sicilia</strong> (6): Cefalù, Marina di Ragusa, San Vito Lo Capo, Castellammare del Golfo</li>
         </ul>
 
         <FbCommunityWidget variant="card" />
