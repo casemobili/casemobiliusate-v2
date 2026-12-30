@@ -13,8 +13,8 @@ const {
 ---
 
 <section class:list={[
-  'rounded-2xl my-12 border',
-  variant === 'sidebar' ? 'p-5' : 'p-8 md:p-10',
+  'rounded-xl my-8 md:my-12 border',
+  variant === 'sidebar' ? 'p-5' : 'p-6 md:p-10',
   variant === 'centered' ? 'text-center' : '',
 ]} style="background-color:var(--color-linen-50);border-color:var(--color-linen-200)">
   <h3 style="margin-top:0">{title}</h3>
@@ -80,7 +80,7 @@ const {
         if (c.querySelector('button[data-aweber-cta]')) return;
         c.innerHTML = '<div style="background:rgba(31,42,27,0.04);border:1px dashed rgba(31,42,27,0.2);padding:1.25rem;border-radius:8px;text-align:center;font-size:0.92rem;color:var(--color-ink-700)">' +
           '<p style="margin:0 0 0.75rem 0">Per visualizzare il form di iscrizione devi accettare i cookie di marketing.</p>' +
-          '<button type="button" data-aweber-cta onclick="window.cmuConsent && window.cmuConsent.show()" style="background:var(--color-forest-700);color:#FAF7F0;padding:0.5rem 1.25rem;border-radius:6px;border:none;font-weight:600;cursor:pointer;font-size:0.9rem">Gestisci preferenze cookie</button>' +
+          '<button type="button" data-aweber-cta onclick="window.cmuConsent && window.cmuConsent.show()" style="min-height:2.75rem;background:var(--color-forest-700);color:#FAF7F0;padding:0.5rem 1.25rem;border-radius:6px;border:none;font-weight:600;cursor:pointer;font-size:0.9rem">Gestisci preferenze cookie</button>' +
           '</div>';
       });
     }

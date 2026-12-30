@@ -10,7 +10,7 @@ const description = 'Strumenti interattivi per orientarti nel mondo delle case m
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <div class="pagina py-8">
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Strumenti', url: '/strumenti' }]} />
 
     <header class="max-w-3xl mb-8">
@@ -24,7 +24,7 @@ const description = 'Strumenti interattivi per orientarti nel mondo delle case m
 
     <div id="comparatore"><ComparatoreTipologie /></div>
 
-    <section id="checklist" class="my-12 rounded-2xl p-8 border-2" style="background-color:var(--color-linen-50);border-color:var(--color-linen-300)">
+    <section id="checklist" class="my-12 rounded-2xl p-6 md:p-8 border-2" style="background-color:var(--color-linen-50);border-color:var(--color-linen-300)">
       <div class="flex items-center gap-3 mb-2">
         <div class="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center font-bold text-xl" style="background-color:var(--color-brass-600);color:white">✓</div>
         <h2 class="text-2xl m-0" style="font-family:var(--font-display);color:var(--color-forest-800)">Checklist del sopralluogo (40 punti)</h2>
@@ -37,13 +37,13 @@ const description = 'Strumenti interattivi per orientarti nel mondo delle case m
       </div>
     </section>
 
-    <section id="mappa" class="my-12 rounded-2xl p-8 border" style="background-color:white;border-color:var(--color-linen-200)">
+    <section id="mappa" class="my-12 rounded-2xl p-6 md:p-8 border" style="background-color:white;border-color:var(--color-linen-200)">
       <div class="flex items-center gap-3 mb-2">
         <div class="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center font-bold text-xl" style="background-color:var(--color-forest-700);color:white">⌖</div>
         <h2 class="text-2xl m-0" style="font-family:var(--font-display);color:var(--color-forest-800)">Mappa campeggi che accettano case mobili da privati</h2>
       </div>
       <p class="text-sm mb-6 max-w-2xl" style="color:var(--color-ink-700)">
-        64 cluster geografici italiani con dati aggregati per area: numero di campeggi che ospitano case mobili da privati, prezzi piazzola tipici, stagione di apertura, percentuale tutto-anno. Sblocca la mappa completa iscrivendoti alla newsletter (gratuita, una mail al mese).
+        64 aree italiane con dati aggregati: numero di campeggi che ospitano case mobili da privati, prezzi piazzola tipici, stagione di apertura, percentuale tutto-anno. Sblocca la mappa completa iscrivendoti alla newsletter (gratuita, una mail al mese).
       </p>
       <a href="/mappa-campeggi" class="inline-flex items-center gap-2 px-5 py-3 rounded-md font-semibold no-underline" style="background-color:var(--color-forest-700);color:var(--color-paper)">
         Apri la mappa interattiva →

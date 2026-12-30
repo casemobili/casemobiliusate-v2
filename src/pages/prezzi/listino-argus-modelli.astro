@@ -5,6 +5,7 @@ import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
+import Indice from '~/components/Indice.astro';
 import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 
 const url = '/prezzi/listino-argus-modelli';
@@ -43,17 +44,26 @@ const tabella = [
   { modello: 'Sun Roller Sunshine', dim: '8×4 m', anno: '2010-2024', fascia: '4.500–14.000 €' },
   { modello: 'Shelbox Family', dim: '8×4 m', anno: '2005-2014', fascia: '5.000–11.000 €' },
 ];
+
+const vociIndice = [
+  { depth: 2, slug: 'la-tabella-di-riferimento', text: 'La tabella di riferimento' },
+  { depth: 2, slug: 'come-usare-questi-numeri-in-trattativa', text: 'Come usare questi numeri in trattativa' },
+  { depth: 2, slug: 'tre-esempi-pratici', text: 'Tre esempi pratici' },
+  { depth: 2, slug: 'limiti-e-avvertenze-sulla-tabella', text: 'Limiti e avvertenze sulla tabella' },
+];
 ---
 
 <BaseLayout title={title} description={description} ogType="article">
-  <article class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <article class="pagina py-8">
     <SchemaBreadcrumb items={[
       { name: 'Home', url: '/' },
       { name: 'Prezzi', url: '/prezzi' },
       { name: 'Listino argus', url },
     ]} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="eyebrow mb-3">Prezzi & Valutazione</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
@@ -69,13 +79,15 @@ const tabella = [
       <NotaPrezzi />
     </header>
 
-    <div class="prose-article mt-12">
+    <div class="prose-article mt-8">
       <Tldr>
         <p class="m-0">Tabella prezzi per <strong>10 modelli</strong> più diffusi in Italia × 3 fasce di anno. Range per casa mobile in <strong>buone condizioni</strong>, accessori standard (veranda, A/C, mobili inclusi). Per condizioni eccezionali +15-25%, per condizioni mediocri -15-25%. Per zone Sud Italia -5-10%. Tabella <strong>orientativa</strong>, non listino ufficiale.</p>
       </Tldr>
 
-      <h2>La tabella di riferimento</h2>
-      <div class="overflow-x-auto">
+      <Indice titoli={vociIndice} faq forma="riquadro" />
+
+      <h2 id="la-tabella-di-riferimento">La tabella di riferimento</h2>
+      <div class="table-scroll">
         <table>
           <thead>
             <tr>
@@ -98,7 +110,7 @@ const tabella = [
         </table>
       </div>
 
-      <h2>Come usare questi numeri in trattativa</h2>
+      <h2 id="come-usare-questi-numeri-in-trattativa">Come usare questi numeri in trattativa</h2>
       <ol>
         <li><strong>Trova il tuo modello</strong> nella tabella, scegli la fascia anno corretta (verifica targhetta sul telaio)</li>
         <li><strong>Parti dal valore mediano</strong> della fascia (es. Atlas Excelsior 2018 → fascia 12.000-17.000 → mediana 14.500 €)</li>
@@ -108,7 +120,7 @@ const tabella = [
         <li><strong>Confronta con il prezzo richiesto</strong>: entro 10% del tuo valore = ragionevole, 10-20% sopra = trattare, 20%+ sopra = walk away o sotto-trattare</li>
       </ol>
 
-      <h2>Tre esempi pratici</h2>
+      <h2 id="tre-esempi-pratici">Tre esempi pratici</h2>
 
       <h3>Esempio 1: Willerby Westmorland 2017 in Lago di Garda</h3>
       <p>Tabella: 10.000-15.000 €. Mediana: 12.500 €. Aggiusti: condizioni buone (+0%), veranda chiusa standard (+2.000), Garda premium (+5%) = <strong>~15.000 €</strong>. Se il venditore chiede 16.500 €, sei nel range alto: trattabile a 15.000-15.500 €.</p>
@@ -119,7 +131,7 @@ const tabella = [
       <h3>Esempio 3: O'Hara 1064 del 2022, Cavallino-Treporti</h3>
       <p>Tabella: 18.000-30.000 €. Mediana: 24.000 €. Aggiusti: condizioni ottimali (+20%), veranda premium (+2.500), Cavallino premium (+8%), 2 bagni del 1064 standard = <strong>~31.500 €</strong>. Se il venditore chiede 32.000 €, è in linea: trattabile a 30.500-31.000 €.</p>
 
-      <h2>Limiti e avvertenze sulla tabella</h2>
+      <h2 id="limiti-e-avvertenze-sulla-tabella">Limiti e avvertenze sulla tabella</h2>
       <ul>
         <li>I dati sono <strong>aggregati medi</strong>, il singolo caso può discostarsi del 15-20%</li>
         <li>I prezzi <strong>fluttuano stagionalmente</strong>: alta stagione richiesta (marzo-luglio) = +5-10%, bassa stagione (ottobre-gennaio) = -5-10%</li>
@@ -131,6 +143,9 @@ const tabella = [
       <FbCommunityWidget variant="card" />
 
       <FaqAccordion items={faq} title="Domande frequenti sul listino prezzi" />
+    </div>
+    </div>
+    <Indice titoli={vociIndice} faq forma="colonna" />
     </div>
   </article>
 

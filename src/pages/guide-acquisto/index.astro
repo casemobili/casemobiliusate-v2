@@ -45,14 +45,14 @@ const correlati = [
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <article class="pagina py-8">
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Guide all\'Acquisto', url: '/guide-acquisto' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
     <div class="articolo-griglia">
     <div class="articolo-colonna">
     <header>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Guide all'Acquisto</div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Guida principale · Guide all'Acquisto</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Compravendita "a stretta di mano", trasferimento via WhatsApp di 12.000 €, libretto manutenzione "te lo mando dopo", subentro piazzola "lo gestiamo lunedì". Sono i 4 errori che vedo ogni anno e che costano in media 4.000-8.000 € agli acquirenti che li commettono. Ecco come evitarli: i 7 step dell'iter sicuro, contratto modello, sopralluogo 40 punti, 10 truffe da riconoscere.
@@ -167,9 +167,9 @@ const correlati = [
     </Indice>
     </div>
 
-    <section class="mt-24">
+    <section class="stacco">
       <h2>Approfondimenti</h2>
-      <div class="grid md:grid-cols-2 gap-6 max-w-5xl">
+      <div class="griglia-schede">
         {correlati.map((a) => <ArticleCard {...a} />)}
       </div>
     </section>

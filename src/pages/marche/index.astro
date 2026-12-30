@@ -6,6 +6,7 @@ import SchemaWebPage from '~/components/SchemaWebPage.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
+import Indice from '~/components/Indice.astro';
 import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 import ArticleCard from '~/components/ArticleCard.astro';
 
@@ -40,15 +41,23 @@ const correlati = [
   { href: '/marche/willerby', category: 'Marche', title: 'Willerby: l\'inglese che invecchia bene', excerpt: 'Tradizione UK, modelli più diffusi in Italia, prezzi usato e checkpoint tecnici.', readTime: '8 min' },
   { href: '/marche/irm', category: 'Marche', title: 'IRM: la francese dell\'isolamento serio', excerpt: 'Perché è la prima scelta per uso annuale. Modelli, fasce prezzo, dove trovarla in Italia.', readTime: '8 min' },
 ];
+
+const vociIndice = [
+  { depth: 2, slug: 'tabella-di-confronto', text: 'Tabella di confronto' },
+  { depth: 2, slug: 'le-4-differenze-tecniche-che-contano-davvero', text: 'Le 4 differenze tecniche che contano davvero' },
+  { depth: 2, slug: 'quale-marca-per-quale-uso', text: 'Quale marca per quale uso' },
+];
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <article class="pagina py-8">
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Marche & Modelli', url: '/marche' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
-    <header class="max-w-3xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Marche & Modelli</div>
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Guida principale · Marche & Modelli</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Atlas, Willerby, IRM, O'Hara, Burstner, Crippa Concept, Adria, Sun Roller, Shelbox: nove nomi che coprono l'80% delle case mobili usate in giro per l'Italia. Le ho tutte montate, smontate, manutenute o ispezionate per clienti. Ecco cosa cambia davvero, marca per marca.
@@ -63,16 +72,18 @@ const correlati = [
       <NotaPrezzi />
     </header>
 
+    <div class="prose-article mt-8">
     <Tldr>
-      <p class="m-0 max-w-3xl">
+      <p class="m-0">
         Per qualità/prezzo nell'usato: <strong>Atlas, Willerby, IRM</strong>. Per premium: <strong>Crippa Concept</strong>. Per uso annuale: <strong>IRM</strong> o <strong>Willerby Lodge</strong>. Per budget basso: <strong>Adria</strong> o <strong>Sun Roller</strong>. Per "italianità" storica: <strong>Shelbox</strong> (chiusa, ricambi rari). Sotto il dettaglio per ognuna.
       </p>
     </Tldr>
 
-    <section class="mt-12">
-      <h2>Tabella di confronto</h2>
-      <div class="overflow-x-auto rounded-sm border my-6" style="border-color:var(--color-linen-200)">
-        <table class="min-w-full">
+    <Indice titoli={vociIndice} faq forma="riquadro" />
+
+      <h2 id="tabella-di-confronto">Tabella di confronto</h2>
+      <div class="table-scroll prima-colonna">
+        <table>
           <thead>
             <tr>
               <th>Marca</th>
@@ -95,10 +106,8 @@ const correlati = [
           </tbody>
         </table>
       </div>
-    </section>
 
-    <div class="prose-article" style="margin:0 auto">
-      <h2>Le 4 differenze tecniche che contano davvero</h2>
+      <h2 id="le-4-differenze-tecniche-che-contano-davvero">Le 4 differenze tecniche che contano davvero</h2>
 
       <h3>1. Telaio e struttura portante</h3>
       <p>Il <strong>telaio</strong> è quello che decide quanti anni vivrà la casa mobile. Atlas e Willerby usano telai in acciaio zincato pesante, ben verniciato, che durano 25-30 anni se mantenuti. IRM e O'Hara hanno telai simili. Le marche economiche (alcune Adria, generiche cinesi pre-2010) usano profili più sottili: vita utile 12-18 anni, dopo iniziano a ossidarsi.</p>
@@ -115,7 +124,7 @@ const correlati = [
       <h3>4. Ricambi e service</h3>
       <p>Atlas e Willerby hanno reti distributive italiane consolidate: trovi ricambi in 2-3 giorni. IRM e O'Hara hanno service in Francia ma rete italiana ridotta: ricambi in 5-10 giorni. Crippa Concept ha service diretto eccellente. Burstner via rete tedesca. Shelbox ha solo officine indipendenti che lavorano sui ricambi originali residui o su pezzi compatibili.</p>
 
-      <h2>Quale marca per quale uso</h2>
+      <h2 id="quale-marca-per-quale-uso">Quale marca per quale uso</h2>
 
       <div class="table-scroll">
       <table>
@@ -141,12 +150,15 @@ const correlati = [
 
       <FaqAccordion items={faq} title="Domande frequenti sulle marche di case mobili" />
     </div>
+    </div>
+    <Indice titoli={vociIndice} faq forma="colonna" />
+    </div>
 
-    <section class="mt-24">
+    <section class="stacco">
       <div class="flex items-end justify-between mb-8 flex-wrap gap-4">
         <h2 style="margin-top:0">Schede dedicate alle marche</h2>
       </div>
-      <div class="grid md:grid-cols-3 gap-6">
+      <div class="griglia-schede">
         {correlati.map((a) => <ArticleCard {...a} />)}
       </div>
     </section>

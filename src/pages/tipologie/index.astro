@@ -5,6 +5,7 @@ import SchemaWebPage from '~/components/SchemaWebPage.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
+import Indice from '~/components/Indice.astro';
 import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 import ComparatoreTipologie from '~/components/ComparatoreTipologie.astro';
 import ArticleCard from '~/components/ArticleCard.astro';
@@ -29,15 +30,23 @@ const correlati = [
   { href: '/tipologie/casa-mobile-vs-bungalow', category: 'Tipologie', title: 'Casa mobile vs bungalow: differenze giuridiche e di costo', excerpt: 'Tua vs del campeggio, 60k vs 160k 10 anni. Bungalow per occasionali, casa mobile per stanziali.', readTime: '6 min' },
   { href: '/tipologie/casa-mobile-vs-mobil-home', category: 'Tipologie', title: 'Casa mobile vs mobil home: nomenclatura chiarita', excerpt: 'Stessa cosa in italiano/francese/tedesco. Diverso da "manufactured home" USA. EN 1647.', readTime: '5 min' },
 ];
+
+const vociIndice = [
+  { depth: 2, slug: 'comparatore', text: 'Comparatore tipologie abitative' },
+  { depth: 2, slug: 'cosa-pesa-nella-decisione', text: 'Cosa pesa nella decisione' },
+  { depth: 2, slug: 'i-7-scenari-piu-comuni', text: 'I 7 scenari più comuni' },
+];
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <article class="pagina py-8">
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Confronti & Tipologie', url: '/tipologie' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
-    <header class="max-w-3xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Confronti & Tipologie</div>
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Guida principale · Confronti & Tipologie</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Stesso budget di 30.000 €, due famiglie, due scelte opposte. Una compra una roulotte usata + tour Europa per 3 anni. L'altra mette acconto su una prefabbricata in legno e ci vivrà 25 anni. Quale ha sbagliato? Nessuna, ma una delle due ha fatto la scelta che <em>sembrava</em> giusta a marzo e si è pentita a settembre. Confronto pratico delle 7 alternative.
@@ -51,14 +60,16 @@ const correlati = [
       </div>
     </header>
 
-    <div class="prose-article mt-12">
+    <div class="prose-article mt-8">
       <Tldr>
         <p class="m-0">Per <strong>vacanza in campeggio</strong>: casa mobile. Per <strong>itineranti</strong>: roulotte/camper. Per <strong>prima/seconda casa stabile</strong>: prefabbricata. Per <strong>filosofia minimalista</strong>: tiny house. Per <strong>diritto d'uso a basso costo</strong>: bungalow campeggio. Decisione finale dipende da uso reale + budget + orizzonte temporale + se vuoi proprietà o godimento.</p>
       </Tldr>
 
-      <ComparatoreTipologie />
+      <Indice titoli={vociIndice} faq forma="riquadro" />
 
-      <h2>Cosa pesa nella decisione</h2>
+      <div id="comparatore"><ComparatoreTipologie /></div>
+
+      <h2 id="cosa-pesa-nella-decisione">Cosa pesa nella decisione</h2>
 
       <h3>1. Il TUO uso reale (non quello che immagini)</h3>
       <p>Domandati onestamente: quante settimane all'anno la userai davvero? Vacanza estiva? Weekend lunghi? Stagione lunga 6 mesi? Tutto l'anno? La risposta cambia drammaticamente la tipologia giusta. Per &lt;6 settimane/anno la roulotte basta. Per 6-15 settimane casa mobile in campeggio. Per 6+ mesi all'anno casa mobile all-season o prefabbricata.</p>
@@ -72,7 +83,7 @@ const correlati = [
       <h3>4. L'orizzonte temporale</h3>
       <p>Se la pensi per 3-5 anni: scegli soluzione flessibile, rivendibile (casa mobile, roulotte). Se per 10+ anni: investimento in qualità si ripaga (casa mobile premium, prefabbricata). Se per 20-30 anni: prefabbricata o muratura.</p>
 
-      <h2>I 7 scenari più comuni</h2>
+      <h2 id="i-7-scenari-piu-comuni">I 7 scenari più comuni</h2>
 
       <div class="table-scroll">
       <table>
@@ -99,10 +110,13 @@ const correlati = [
 
       <FaqAccordion items={faq} title="Domande frequenti sui confronti tipologici" />
     </div>
+    </div>
+    <Indice titoli={vociIndice} faq forma="colonna" />
+    </div>
 
-    <section class="mt-24">
+    <section class="stacco">
       <h2>Approfondimenti del cluster</h2>
-      <div class="grid md:grid-cols-2 gap-6 max-w-5xl">
+      <div class="griglia-schede">
         {correlati.map((a) => <ArticleCard {...a} />)}
       </div>
     </section>

@@ -26,21 +26,21 @@ const categoryToHero: Record<string, { gradient: string; icon: string; color: st
 const hero = categoryToHero[category] ?? { gradient: 'linear-gradient(135deg,#2d5a3d,#c89b3c)', color: '#FAF7F0', icon: 'M45 20 L51 36 L68 38 L55 50 L59 67 L45 58 L31 67 L35 50 L22 38 L39 36 Z' };
 ---
 
-<a href={href} class="scheda-guida block rounded-xl overflow-hidden no-underline border transition-all hover:shadow-lg" style="border-color:var(--color-linen-200);background-color:white">
+<a href={href} class="scheda-guida rounded-xl overflow-hidden no-underline border transition-all hover:shadow-lg" style="border-color:var(--color-linen-200);background-color:white">
   {image ? (
-    <div class="scheda-figura aspect-[16/9]"><div class="w-full h-full" style={`background-image:url(${image});background-size:cover;background-position:center;`}></div></div>
+    <div class="scheda-figura"><div class="w-full h-full" style={`background-image:url(${image});background-size:cover;background-position:center;`}></div></div>
   ) : (
-    <div class="scheda-figura aspect-[16/9]" style={`background:${hero.gradient};display:flex;align-items:center;justify-content:center;`}>
+    <div class="scheda-figura" style={`background:${hero.gradient};display:flex;align-items:center;justify-content:center;`}>
       <svg viewBox="0 0 90 90" width="60%" height="60%" fill="none" stroke={hero.color} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85" aria-hidden="true">
         <path d={hero.icon}/>
       </svg>
     </div>
   )}
-  <div class="p-5">
+  <div class="scheda-testo">
     <div class="text-xs uppercase tracking-wider font-semibold mb-2" style="color:var(--color-brass-700)">{category}</div>
     <h3 class="text-lg font-semibold m-0 leading-snug" style="font-family:var(--font-display);color:var(--color-forest-800)">{title}</h3>
-    <p class="text-sm mt-2 leading-relaxed" style="color:var(--color-ink-700)">{excerpt}</p>
-    <div class="flex items-center gap-3 mt-4 text-xs" style="color:var(--color-ink-500)">
+    <p class="scheda-sunto text-sm mt-2 leading-relaxed" style="color:var(--color-ink-700)">{excerpt}</p>
+    <div class="scheda-dati flex flex-wrap items-center gap-x-3 text-xs" style="color:var(--color-ink-500)">
       {date && <span>{date}</span>}
       {date && readTime && <span>·</span>}
       {readTime && <span>{readTime}</span>}

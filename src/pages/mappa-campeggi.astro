@@ -4,6 +4,7 @@ import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
+import Indice from '~/components/Indice.astro';
 import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 import campeggiData from '~/data/campeggi.json';
 
@@ -19,14 +20,20 @@ const totalAcceptingPrivati = campeggiData.areas.reduce((sum: number, a: any) =>
 
 const faq = [
   { q: 'Cosa rappresentano i pin sulla mappa?', a: 'Ogni pin è un\'<strong>area geografica</strong> (Comune o macro-zona) con dati aggregati: numero campeggi presenti che accettano case mobili da privati, numero di quelli aperti tutto l\'anno, range prezzi piazzola tipico, stagione di apertura standard. I pin NON identificano singole strutture: per indicazioni su campeggi specifici, scrivi a info@casemobiliusate.com per consulenza personalizzata.' },
-  { q: 'Perché mi serve l\'iscrizione alla newsletter per vedere tutto?', a: 'La mappa completa con tutti i 64 cluster è il lavoro di mesi di ricerca aggregata. Per accedere completamente, basta iscriverti alla newsletter: una mail al mese con aggiornamenti normativi, prezzi reali e occasioni segnalate. Niente spam, disiscrizione con un click. La preview mostra 10 cluster strategici (1 per macro-area).' },
+  { q: 'Perché mi serve l\'iscrizione alla newsletter per vedere tutto?', a: 'La mappa completa con tutte le 64 aree è il lavoro di mesi di ricerca aggregata. Per accedere completamente, basta iscriverti alla newsletter: una mail al mese con aggiornamenti normativi, prezzi reali e occasioni segnalate. Niente spam, disiscrizione con un click. La preview mostra 10 cluster strategici (1 per macro-area).' },
   { q: 'Quanto sono aggiornati i dati?', a: 'Aggiornamento principale: <strong>aprile 2026</strong>. Aggiornamenti minori trimestrali (prezzi, aperture). I prezzi piazzola sono indicativi: la realtà varia secondo posizione (vista mare premium, vicinanza servizi, dimensione piazzola). Sempre meglio confermare con il direttore del campeggio prima di prendere decisioni.' },
   { q: 'I campeggi sono confermati che accettano case mobili da privati?', a: 'Sì, tutti i pin rappresentano aree dove ci sono campeggi che ospitano case mobili di proprietà privata (subentro piazzola, residenza stabile, stagione lunga). Non garantiamo posti disponibili in ogni momento (le piazzole più richieste hanno lista d\'attesa 1-3 anni nelle zone premium). Per opportunità immediate: contattaci.' },
+];
+
+const vociIndice = [
+  { depth: 2, slug: 'come-usare-la-mappa', text: 'Come usare la mappa' },
+  { depth: 2, slug: 'distribuzione-per-regione', text: 'Distribuzione per regione' },
+  { depth: 2, slug: 'note-sull-aggiornamento', text: 'Note sull\'aggiornamento' },
 ];
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <article class="pagina py-8">
     <SchemaBreadcrumb items={[
       { name: 'Home', url: '/' },
       { name: 'Mappa campeggi', url },
@@ -45,9 +52,9 @@ const faq = [
       </div>
     </header>
 
-    <div class="prose-article mt-12">
+    <div class="articolo-colonna mt-8">
       <Tldr>
-        <p class="m-0"><strong>{totalAreas} aree</strong> su tutta Italia, <strong>{totalStructures} campeggi</strong> totali di cui <strong>{totalAcceptingPrivati} accettano case mobili da privati</strong>. Cluster principali: Garda, Veneto litorale, Toscana costa, Riviera Romagnola, Sardegna, Liguria, Sicilia. Prezzi piazzola: <strong>1.800–6.500 €/anno</strong> secondo zona. Stagione: aprile-ottobre standard, ~80 strutture aperte 12 mesi (Garda, Cavallino, Toscana, Liguria, Sardegna nord).</p>
+        <p class="m-0"><strong>{totalAreas} aree</strong> su tutta Italia, <strong>{totalStructures} campeggi</strong> totali di cui <strong>{totalAcceptingPrivati} accettano case mobili da privati</strong>. Aree principali: Garda, Veneto litorale, Toscana costa, Riviera Romagnola, Sardegna, Liguria, Sicilia. Prezzi piazzola: <strong>1.800–6.500 €/anno</strong> secondo zona. Stagione: aprile-ottobre standard, ~80 strutture aperte 12 mesi (Garda, Cavallino, Toscana, Liguria, Sardegna nord).</p>
       </Tldr>
     </div>
 
@@ -57,7 +64,7 @@ const faq = [
       <div id="mappa" style="height: min(600px, 70vh); min-height: 380px; width: 100%; background-color: var(--color-linen-100)"></div>
     </div>
 
-    <section id="lock-overlay" class="my-8 max-w-2xl p-6 md:p-8 rounded-2xl border" style="background-color:var(--color-linen-50);border-color:var(--color-brass-300)">
+    <section id="lock-overlay" class="sblocco my-8 p-6 md:p-8 rounded-2xl border" style="background-color:var(--color-linen-50);border-color:var(--color-brass-300)">
       <div class="eyebrow mb-3">Mappa completa · sblocca</div>
       <h2 class="m-0 mb-3 text-2xl" style="font-family:var(--font-display);color:var(--color-forest-800)">{totalAreas - previewAreas.length} aree extra ti aspettano</h2>
       <p class="text-base mb-6" style="color:var(--color-ink-700)">
@@ -73,8 +80,10 @@ const faq = [
       </p>
     </section>
 
-    <div class="prose-article mt-12">
-      <h2>Come usare la mappa</h2>
+    <div class="articolo-griglia mt-12">
+    <div class="articolo-colonna">
+    <div class="prose-article">
+      <h2 id="come-usare-la-mappa">Come usare la mappa</h2>
       <ul>
         <li><strong>Click sul pin</strong>: vedi numero campeggi nell'area, prezzi piazzola, stagione, percentuale tutto-anno</li>
         <li><strong>Zoom + spostamento</strong>: esplora regione per regione</li>
@@ -82,8 +91,8 @@ const faq = [
         <li><strong>Per dettagli su singolo campeggio</strong>: scrivi a <a href="mailto:info@casemobiliusate.com">info@casemobiliusate.com</a> con la zona di interesse, ti diamo orientamento su strutture specifiche</li>
       </ul>
 
-      <h2>Distribuzione per regione</h2>
-      <p>I cluster con maggiore densità di case mobili da privati:</p>
+      <h2 id="distribuzione-per-regione">Distribuzione per regione</h2>
+      <p>Le aree con maggiore densità di case mobili da privati:</p>
       <ul>
         <li><strong>Veneto + Friuli-Venezia Giulia</strong> (litorale): ~50 strutture</li>
         <li><strong>Lombardia + Veneto Garda</strong> (Lago di Garda): ~30 strutture</li>
@@ -94,12 +103,15 @@ const faq = [
         <li><strong>Sicilia costa</strong>: ~15 strutture</li>
       </ul>
 
-      <h2>Note sull'aggiornamento</h2>
+      <h2 id="note-sull-aggiornamento">Note sull'aggiornamento</h2>
       <p>I dati sono aggregati per area geografica (Comune o macro-zona) e aggiornati ad aprile 2026. Il numero di campeggi per area può variare leggermente tra anni (apertura/chiusura strutture, cambio gestione). I prezzi piazzola sono indicativi e variano secondo: posizione specifica nel campeggio, dimensione piazzola, qualità servizi inclusi, durata contratto. Per dati specifici e aggiornati su un campeggio in particolare, vale sempre la regola: <strong>chiedere direttamente al direttore</strong>.</p>
 
       <FbCommunityWidget variant="card" />
 
       <FaqAccordion items={faq} title="Domande frequenti sulla mappa" />
+    </div>
+    </div>
+    <Indice titoli={vociIndice} faq forma="colonna" />
     </div>
   </article>
 
@@ -153,7 +165,7 @@ const faq = [
         containers().forEach(function(c) {
           c.innerHTML = '<div style="background:var(--color-linen-50);border:1px dashed var(--color-linen-300);padding:1.5rem;border-radius:8px;text-align:center;font-size:0.95rem;color:var(--color-ink-700)">' +
             '<p style="margin:0 0 0.75rem 0">Per visualizzare il form di iscrizione alla newsletter, devi accettare i cookie di marketing.</p>' +
-            '<button type="button" onclick="window.cmuConsent && window.cmuConsent.show()" style="background:var(--color-forest-700);color:var(--color-paper);padding:0.5rem 1rem;border-radius:6px;border:none;font-weight:600;cursor:pointer">Gestisci preferenze cookie</button>' +
+            '<button type="button" onclick="window.cmuConsent && window.cmuConsent.show()" style="min-height:2.75rem;background:var(--color-forest-700);color:var(--color-paper);padding:0.5rem 1rem;border-radius:6px;border:none;font-weight:600;cursor:pointer">Gestisci preferenze cookie</button>' +
             '</div>';
         });
       }

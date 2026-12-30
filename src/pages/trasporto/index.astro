@@ -45,14 +45,14 @@ const correlati = [
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <article class="pagina py-8">
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Trasporto & Installazione', url: '/trasporto' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
     <div class="articolo-griglia">
     <div class="articolo-colonna">
     <header>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Trasporto & Installazione</div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Guida principale · Trasporto & Installazione</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Compri la casa mobile a 12.000 €, scopri al rogito che il trasporto da Calabria al Garda costa 4.500 €. Il "totale" salta del 38%. Trasporto eccezionale, scorta tecnica obbligatoria oltre i 3 metri, permessi che richiedono 7-15 giorni di iter: ecco i numeri reali e cosa controllare prima di firmare il pre-contratto.
@@ -180,11 +180,11 @@ const correlati = [
     </Indice>
     </div>
 
-    <section class="mt-24">
+    <section class="stacco">
       <div class="flex items-end justify-between mb-8 flex-wrap gap-4">
         <h2 style="margin-top:0">Approfondimenti del cluster Trasporto</h2>
       </div>
-      <div class="grid md:grid-cols-2 gap-6">
+      <div class="griglia-schede">
         {correlati.map((a) => <ArticleCard {...a} />)}
       </div>
     </section>

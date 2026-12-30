@@ -5,6 +5,7 @@ import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
+import Indice from '~/components/Indice.astro';
 import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 import LeadMagnet from '~/components/LeadMagnet.astro';
 
@@ -27,17 +28,30 @@ const simulazioni = [
   { distanza: 600, scortaSingolaPerKm: 2.30, scortaDoppiaPerKm: 4.00, forfaitSingola: 400, forfaitDoppia: 600, trasportoBase: 2800, fascia: 'Lungo' },
   { distanza: 1000, scortaSingolaPerKm: 2.30, scortaDoppiaPerKm: 4.00, forfaitSingola: 450, forfaitDoppia: 700, trasportoBase: 3500, fascia: 'Cross-Italia' },
 ];
+
+const vociIndice = [
+  { depth: 2, slug: 'quando-scatta-la-scorta', text: 'Quando scatta la scorta' },
+  { depth: 2, slug: 'simulatore-costo-al-km', text: 'Simulatore costo al km' },
+  { depth: 2, slug: 'composizione-scorta-tecnica', text: 'Composizione scorta tecnica' },
+  { depth: 2, slug: 'permessi-e-iter-burocratico', text: 'Permessi e iter burocratico' },
+  { depth: 2, slug: 'strategie-per-ridurre-costo-scorta', text: 'Strategie per ridurre costo scorta' },
+  { depth: 2, slug: 'esempi-concreti-di-calcolo-totale', text: 'Esempi concreti di calcolo totale' },
+  { depth: 2, slug: 'errori-comuni', text: 'Errori comuni' },
+  { depth: 2, slug: 'vedi-anche', text: 'Vedi anche' },
+];
 ---
 
 <BaseLayout title={title} description={description} ogType="article">
-  <article class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <article class="pagina py-8">
     <SchemaBreadcrumb items={[
       { name: 'Home', url: '/' },
       { name: 'Trasporto', url: '/trasporto' },
       { name: 'Scorta tecnica costi km', url },
     ]} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="eyebrow mb-3">Trasporto · Scorta tecnica</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
@@ -53,12 +67,14 @@ const simulazioni = [
       <NotaPrezzi />
     </header>
 
-    <div class="prose-article mt-12">
+    <div class="prose-article mt-8">
       <Tldr>
         <p class="m-0">Scorta tecnica obbligatoria: <strong>1 vettura</strong> tra 2,55-3,00 m larghezza, <strong>2 vetture</strong> oltre 3,00 m. Costo scorta al km: <strong>2,30 €/km singola, 4,00 €/km doppia</strong> + forfait 350-700 €. Per casa mobile media (8x4 m con veranda, larghezza 3,2-3,5 m) trasporto 400 km: <strong>4.000-5.500 €</strong> totali. Smontare veranda può ridurre sotto 3,00 m e risparmiare 2.000-4.000 €.</p>
       </Tldr>
 
-      <h2>Quando scatta la scorta</h2>
+      <Indice titoli={vociIndice} faq forma="riquadro" />
+
+      <h2 id="quando-scatta-la-scorta">Quando scatta la scorta</h2>
       <p>I limiti normativi (Codice della Strada art. 10 + Direttiva Min. Infrastrutture e Trasporti):</p>
 
       <div class="table-scroll">
@@ -79,7 +95,7 @@ const simulazioni = [
 
       <p>Per la casa mobile media italiana (8x4 m con veranda + dehor): larghezza utile telaio + accessori = 3,20-3,50 m. <strong>Scorta doppia obbligatoria</strong>.</p>
 
-      <h2>Simulatore costo al km</h2>
+      <h2 id="simulatore-costo-al-km">Simulatore costo al km</h2>
       <p>Tabella aggregata da preventivi raccolti tra gennaio-aprile 2026 da diverse ditte specializzate operanti in Italia. Prezzi indicativi per casa mobile media 8x4 m peso 4-5 t:</p>
 
       <div class="table-scroll">
@@ -117,7 +133,7 @@ const simulazioni = [
 
       <p>Note: <strong>1)</strong> Forfait copre giornata di lavoro vetture scorta + carburante + autostrada; <strong>2)</strong> Sopra 600 km può servire pernottamento equipaggi (200-400 € extra/notte); <strong>3)</strong> Sicilia/Sardegna richiedono traghetto separato (800-1.500 € extra).</p>
 
-      <h2>Composizione scorta tecnica</h2>
+      <h2 id="composizione-scorta-tecnica">Composizione scorta tecnica</h2>
 
       <h3>Scorta singola (larghezza 2,55-3,00 m)</h3>
       <p>1 vettura "apri-pista" davanti al convoglio:</p>
@@ -138,7 +154,7 @@ const simulazioni = [
         <li>Gestisce situazioni di emergenza posteriore (es. veicoli che si avvicinano troppo)</li>
       </ul>
 
-      <h2>Permessi e iter burocratico</h2>
+      <h2 id="permessi-e-iter-burocratico">Permessi e iter burocratico</h2>
 
       <p>L'iter è gestito interamente dalla ditta trasportatore. Cosa succede dietro le quinte:</p>
 
@@ -153,7 +169,7 @@ const simulazioni = [
 
       <p><strong>Tempi totali iter pre-trasporto</strong>: 3-6 settimane di anticipo necessari (in alta stagione anche 8 settimane).</p>
 
-      <h2>Strategie per ridurre costo scorta</h2>
+      <h2 id="strategie-per-ridurre-costo-scorta">Strategie per ridurre costo scorta</h2>
 
       <h3>1. Smontaggio veranda e accessori</h3>
       <p>Misura più efficace. Una casa mobile 8x4 m ha telaio nominale 4,02 m (sotto i limiti standard). Veranda in legno aggiunge 60-80 cm. Smontaggio veranda + dehor + scaletta riduce larghezza utile spesso sotto i 3,00 m, talvolta sotto i 2,55 m.</p>
@@ -173,7 +189,7 @@ const simulazioni = [
       <h3>4. Trasporto fuori orari di punta</h3>
       <p>Notte (22-06) ha tariffe scorta inferiori del 10-15% rispetto a giorno (meno traffico = scorta lavora meno).</p>
 
-      <h2>Esempi concreti di calcolo totale</h2>
+      <h2 id="esempi-concreti-di-calcolo-totale">Esempi concreti di calcolo totale</h2>
 
       <h3>Esempio 1: Trasferimento Veneto → Toscana (350 km)</h3>
       <p>Casa mobile 8x4 m con veranda larga 3,30 m (scorta doppia obbligatoria):</p>
@@ -227,7 +243,7 @@ const simulazioni = [
         emailBody={`Salve,\n\nti scrivo per ricevere un preventivo orientativo trasporto casa mobile.\n\nDati casa mobile:\n- Lunghezza × larghezza: __ × __ m\n- Marca/modello: __\n- Anno: __\n- Veranda/dehor presente: sì/no, dimensioni __\n- Peso totale stimato: __ kg\n\nPercorso:\n- Partenza (campeggio/comune): __\n- Destinazione (campeggio/comune): __\n- Distanza approssimativa: __ km\n\nVorrei sapere:\n1. Costo trasporto + scorta tecnica\n2. Se conviene smontare veranda per ridurre larghezza\n3. Tempistica realistica\n\nGrazie.`}
       />
 
-      <h2>Errori comuni</h2>
+      <h2 id="errori-comuni">Errori comuni</h2>
       <ul>
         <li><strong>Sottovalutare la larghezza reale</strong>: la dimensione "8x4 m" è interna, esterna spesso aggiunge 20-30 cm. Verandina e accessori altri 50-80 cm. Sempre misura punto più largo</li>
         <li><strong>Prendere preventivo "senza scorta"</strong> per casa che la richiede: sorpresa di +2.000-4.000 € all'ultimo minuto</li>
@@ -236,7 +252,7 @@ const simulazioni = [
         <li><strong>Scegliere ditta low-cost senza assicurazione</strong>: in caso danni in trasporto perdi tutto. Verifica copertura assicurativa &gt;50.000 €</li>
       </ul>
 
-      <h2>Vedi anche</h2>
+      <h2 id="vedi-anche">Vedi anche</h2>
       <ul>
         <li><a href="/trasporto/eccezionale-permessi-scorte">Trasporto eccezionale: permessi e scorte (panoramica)</a></li>
         <li><a href="/trasporto/costi-reali-2026">Costi reali trasporto 2027: tabella per distanza</a></li>
@@ -246,6 +262,9 @@ const simulazioni = [
       <FbCommunityWidget variant="card" />
 
       <FaqAccordion items={faq} title="Domande frequenti su scorta tecnica e costi al km" />
+    </div>
+    </div>
+    <Indice titoli={vociIndice} faq forma="colonna" />
     </div>
   </article>
 

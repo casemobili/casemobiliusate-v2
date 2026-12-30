@@ -52,7 +52,7 @@ const faqItems = (data.faq ?? []).map((f) => ({ q: f.domanda, a: f.risposta }));
 ---
 
 <BaseLayout title={data.titolo} description={data.metaDescription} ogType="article" image={data.coverImage} noindex={data.noindex}>
-  <article class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+  <article class="pagina py-8">
     <SchemaBreadcrumb items={[
       { name: 'Home', url: '/' },
       { name: pillarLabels[data.pillar] ?? data.pillar, url: `/${data.pillar}` },

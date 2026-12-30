@@ -11,9 +11,9 @@ const { slug, title, desc, icon, color = 'brand' } = Astro.props;
 ---
 
 <a href={`/${slug}`} class="pillar-card group">
-  <div class="flex items-center gap-3 mb-3">
+  <div class="flex items-center gap-3 mb-2 sm:mb-3">
     <div
-      class="w-10 h-10 rounded-lg flex items-center justify-center text-xl font-bold"
+      class="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center text-xl font-bold"
       style={color === 'brand'
         ? 'background-color:var(--color-forest-100);color:var(--color-forest-700)'
         : 'background-color:var(--color-linen-100);color:var(--color-brass-700)'}
@@ -21,5 +21,5 @@ const { slug, title, desc, icon, color = 'brand' } = Astro.props;
     <h3 class="text-lg font-semibold m-0" style="font-family:var(--font-display);color:var(--color-forest-800)">{title}</h3>
   </div>
   <p class="text-sm leading-relaxed m-0" style="color:var(--color-ink-700)">{desc}</p>
-  <div class="mt-4 text-sm font-medium" style="color:var(--color-forest-700)">Esplora il pilastro <span class="freccia">→</span></div>
+  <div class="vai mt-4 text-sm font-medium" style="color:var(--color-forest-700)">Leggi la guida <span class="freccia">→</span></div>
 </a>

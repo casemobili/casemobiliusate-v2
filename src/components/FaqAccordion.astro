@@ -19,9 +19,9 @@ const daMarkdown = (t: string) => t
 const items = Astro.props.items.map((f) => ({ ...f, a: daMarkdown(f.a) }));
 ---
 
-<section class="my-12" id="domande-frequenti">
-  <h2 style="margin-top:0">{title}</h2>
-  <div class="space-y-3 mt-6">
+<section class="faq" id="domande-frequenti">
+  <h2>{title}</h2>
+  <div class="faq-voci space-y-3">
     {items.map((f, i) => (
       <details class="rounded-lg border group" style="border-color:var(--color-linen-200);background-color:white" open={i === 0}>
         <summary class="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-4 font-medium">

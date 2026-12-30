@@ -71,19 +71,19 @@ const features = [
   </div>
   <p class="text-sm mb-6 max-w-2xl" style="color:var(--color-ink-700)">Casa mobile, roulotte, bungalow, tiny house, prefabbricata: tutto a confronto in una vista.</p>
 
-  <div class="table-scroll prima-colonna rounded-lg border" style="border-color:var(--color-linen-200)">
+  <div class="table-scroll prima-colonna comparatore rounded-lg border" style="border-color:var(--color-linen-200)">
     <table class="min-w-full">
       <thead>
         <tr>
           <th class="text-left">Caratteristica</th>
-          {tipologie.map((t) => (<th class="text-left whitespace-nowrap" style="background-color:var(--color-forest-50);color:var(--color-forest-800)">{t.nome}</th>))}
+          {tipologie.map((t) => (<th class="text-left" style="background-color:var(--color-forest-50);color:var(--color-forest-800)">{t.nome}</th>))}
         </tr>
       </thead>
       <tbody>
         {features.map((f) => (
           <tr>
             <td class="font-medium" style="color:var(--color-forest-800)">{f.label}</td>
-            {tipologie.map((t) => (<td class="text-sm" style="color:var(--color-ink-700)">{t[f.key]}</td>))}
+            {tipologie.map((t) => (<td style="color:var(--color-ink-700)">{t[f.key]}</td>))}
           </tr>
         ))}
       </tbody>

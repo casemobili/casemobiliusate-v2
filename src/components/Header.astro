@@ -9,7 +9,7 @@ function isActive(href: string) {
 ---
 
 <header class="testata sticky top-0 z-40 backdrop-blur bg-paper/90 border-b" style="border-color:var(--color-linen-200)">
-  <nav class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3 xl:gap-6">
+  <nav class="pagina h-16 flex items-center justify-between gap-3 xl:gap-6">
     <a href="/" class="no-underline flex items-center gap-2.5 shrink-0" aria-label="CaseMobiliUsate.com, home">
       <span class="inline-flex items-center justify-center" style="width:40px;height:40px">
         <svg width="40" height="40" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -70,7 +70,7 @@ function isActive(href: string) {
   </nav>
 
   <div id="mobile-menu" class="menu-telefono lg:hidden hidden border-t" style="border-color:var(--color-linen-200)">
-    <ul class="max-w-7xl mx-auto px-4 py-3 space-y-1">
+    <ul class="menu-voci pagina py-3">
       {PILLARS.map((p) => (
         <li>
           <a href={`/${p.slug}`} class="block px-3 py-2 rounded-md no-underline text-ink-900 hover:bg-linen-50">{p.title}</a>
