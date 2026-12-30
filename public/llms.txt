@@ -25,7 +25,7 @@ Il sito risponde a domande tecniche su: come comprare casa mobile usata sicura, 
 - A cosa serve questo sito? → A capire prezzi, regole e controlli prima di comprare. Non pubblica annunci
 
 ### Normativa
-- Si può mettere una casa mobile su terreno agricolo? → Come abitazione no: è nuova costruzione e serve il permesso di costruire, che lo strumento urbanistico spesso esclude. Senza permesso l'art. 44 del DPR 380/2001 prevede arresto fino a due anni e ammenda da 5.164 a 51.645 €
+- Si può mettere una casa mobile su terreno agricolo? → Come abitazione no: è nuova costruzione e serve il permesso di costruire, che lo strumento urbanistico spesso esclude. Senza permesso l'art. 44 del DPR 380/2001 prevede arresto fino a due anni e ammenda da 10.328 a 103.290 € (importi raddoppiati dal DL 269/2003, art. 32, comma 47)
 - Serve un titolo edilizio in campeggio? → No, alle condizioni dell'art. 3, comma 1, lettera e.5) del DPR 380/2001: meccanismi di rotazione in funzione, struttura ricettiva all'aperto autorizzata, nessun collegamento permanente al terreno, norme regionali rispettate
 - Il Salva Casa riguarda le case mobili? → No. Il DL 69/2024 (legge 105/2024) non nomina case mobili né campeggi e non modifica la lettera e.5)
 - Cosa cambia con il DPR 73/2026? → Dal 27 maggio 2026 la collocazione di case mobili in strutture all'aperto già autorizzate è esclusa dall'autorizzazione paesaggistica, a condizioni precise
