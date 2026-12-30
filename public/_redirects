@@ -42,6 +42,9 @@
 /guide-acquisto/casa-mobile-dove-posso-metterla /guide-acquisto/casa-mobile-dove-si-puo-mettere  301
 /guide-acquisto/case-mobili-dove-si-possono-mettere /guide-acquisto/casa-mobile-dove-si-puo-mettere  301
 /trasporto/case-mobili-dove-si-possono-installare /guide-acquisto/casa-mobile-dove-si-puo-mettere  301
+# === Doppione sui prezzi unito al pilastro (30 dicembre 2026) ===
+# Ripeteva le fasce del pilastro /prezzi con numeri diversi e Google non lo indicizzava.
+/prezzi/casa-mobile-usata-prezzo /prezzi  301
 
 # === Pagine pillar principali — STESSA URL nel nuovo sito, nessun redirect necessario ===
 # /normativa, /prezzi, /vivere, /marche, /trasporto, /chi-siamo, /contatti

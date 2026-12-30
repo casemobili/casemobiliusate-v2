@@ -109,9 +109,13 @@ const ogImage = image.startsWith('http') ? image : `${SITE.url}${image}`;
 
     <SchemaOrganization />
     <slot name="head" />
+
+    {/* Chi ha scelto «Ferma i movimenti» nel piede li trova fermi dal primo istante */}
+    <script is:inline>try{if(localStorage.getItem('cmu_movimento')==='fermo')document.documentElement.classList.add('fermo')}catch(e){}</script>
   </head>
   <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-white focus:px-3 focus:py-2 focus:rounded">Vai al contenuto</a>
+    <div class="lettura-barra" aria-hidden="true"></div>
     <Header />
     {showHero && <PillarHero pillarSlug={pillarSlug} />}
     <main id="main">
@@ -120,5 +124,87 @@ const ogImage = image.startsWith('http') ? image : `${SITE.url}${image}`;
     <Footer />
     <CookieBanner />
     <WebMcpTools />
+
+    <script>
+      // Movimento del sito. Le regole e i tempi stanno in fondo a src/styles/global.css.
+      const radice = document.documentElement;
+
+      // Barra di lettura: dove il browser non lega le animazioni allo scorrimento, la muove questo ripiego.
+      const barra = document.querySelector<HTMLElement>('.lettura-barra');
+      if (barra && !(window.CSS && CSS.supports('animation-timeline: scroll()'))) {
+        let inCoda = false;
+        const aggiorna = () => {
+          inCoda = false;
+          const corsa = radice.scrollHeight - window.innerHeight;
+          barra.style.transform = `scaleX(${corsa > 0 ? Math.min(1, window.scrollY / corsa) : 0})`;
+        };
+        window.addEventListener('scroll', () => {
+          if (!inCoda) { inCoda = true; requestAnimationFrame(aggiorna); }
+        }, { passive: true });
+        aggiorna();
+      }
+
+      // Entrata lenta dei blocchi. Si nasconde solo ciò che al caricamento sta sotto lo schermo:
+      // la prima schermata resta com'è, così il tempo di caricamento percepito non cambia.
+      const movimentoAmmesso = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+        && !radice.classList.contains('fermo');
+      if (movimentoAmmesso && 'IntersectionObserver' in window) {
+        const blocchi = '[data-entra], .pillar-card, .scheda-guida, main details, .prose-article .tldr-box, .prose-article .table-scroll, .prose-article figure, .prose-article blockquote';
+        const limite = window.innerHeight * 0.92;
+        const sotto = Array.from(document.querySelectorAll<HTMLElement>(blocchi))
+          .filter((el) => el.getBoundingClientRect().top > limite);
+        const inAttesa = new Set<HTMLElement>();
+        for (const el of sotto) {
+          // un blocco dentro un altro già in attesa entra insieme a lui
+          if (el.parentElement?.closest('.entra-attesa')) continue;
+          el.classList.add('entra-attesa');
+          inAttesa.add(el);
+        }
+        const libera = (el: HTMLElement) => {
+          el.classList.remove('entra-attesa', 'entra-ora');
+          el.style.removeProperty('--entra-ritardo');
+        };
+        const osserva = new IntersectionObserver((voci) => {
+          let ordine = 0;
+          for (const voce of voci) {
+            if (!voce.isIntersecting) continue;
+            const el = voce.target as HTMLElement;
+            osserva.unobserve(el);
+            inAttesa.delete(el);
+            el.style.setProperty('--entra-ritardo', `${Math.min(ordine++, 5) * 130}ms`);
+            el.classList.add('entra-ora');
+            el.addEventListener('animationend', (e) => { if (e.target === el) libera(el); });
+          }
+          // chi salta in basso con un link o con il tasto Fine non lascia blocchi nascosti alle spalle
+          for (const el of inAttesa) {
+            if (el.getBoundingClientRect().bottom < 0) {
+              osserva.unobserve(el);
+              inAttesa.delete(el);
+              libera(el);
+            }
+          }
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+        inAttesa.forEach((el) => osserva.observe(el));
+      }
+
+      // Comando del piede: ferma o riattiva i movimenti e ricorda la scelta su questo dispositivo.
+      const comando = document.getElementById('ferma-movimenti');
+      if (comando) {
+        const scrivi = () => {
+          const fermo = radice.classList.contains('fermo');
+          comando.textContent = fermo ? 'Riattiva i movimenti' : 'Ferma i movimenti';
+          comando.setAttribute('aria-pressed', String(fermo));
+        };
+        scrivi();
+        comando.addEventListener('click', () => {
+          const fermo = radice.classList.toggle('fermo');
+          try {
+            if (fermo) localStorage.setItem('cmu_movimento', 'fermo');
+            else localStorage.removeItem('cmu_movimento');
+          } catch { /* memoria del browser non disponibile: la scelta vale per questa pagina */ }
+          scrivi();
+        });
+      }
+    </script>
   </body>
 </html>

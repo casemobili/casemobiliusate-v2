@@ -33,6 +33,12 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
 User-agent: anthropic-ai
 Allow: /
 
@@ -82,6 +88,15 @@ User-agent: Meta-ExternalFetcher
 Allow: /
 
 User-agent: Amazonbot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: Google-CloudVertexBot
 Allow: /
 
 # === Crawlers che vogliamo escludere (scrapers commerciali aggressivi) ===

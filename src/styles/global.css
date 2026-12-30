@@ -265,3 +265,149 @@
 
   .pillar-card a, .pillar-card { color: inherit; text-decoration: none; }
 }
+
+/*
+ * Movimento. Tre regole, decise il 30 dicembre 2026:
+ * 1. un'entrata sola, lenta, uguale ovunque (classi entra-attesa ed entra-ora, messe dallo script di BaseLayout);
+ * 2. pochi movimenti che continuano piano: foto e luce dell'apertura, segnale di aggiornamento, freccia del pulsante, insegna dei pilastri;
+ * 3. tutto spento con il movimento ridotto di sistema e con il comando del piede (html.fermo).
+ * Si muovono solo transform e opacity: nessun salto di impaginazione, nessun peso sui Core Web Vitals.
+ */
+@layer components {
+  /* Barra di lettura: segue lo scorrimento, quindi resta anche con il movimento ridotto */
+  .lettura-barra {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 50;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    background: linear-gradient(to right, var(--color-brass-300), var(--color-brass-500));
+  }
+  @supports (animation-timeline: scroll()) {
+    .lettura-barra {
+      animation: lettura-avanza linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  /* Luce dell'apertura: ferma è un alone caldo, in movimento attraversa piano lo sfondo */
+  .luce {
+    position: absolute;
+    inset: -25% -15%;
+    pointer-events: none;
+    background: radial-gradient(closest-side at 32% 38%, rgba(212, 179, 101, 0.24), transparent 72%);
+  }
+
+  .foto-viva {
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .foto-viva img { display: block; }
+
+  /* Segnale accanto alla data di aggiornamento */
+  .segnale {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--color-forest-600);
+  }
+  .segnale::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: inherit;
+    opacity: 0;
+  }
+
+  .freccia { display: inline-block; }
+
+  .scheda-figura { overflow: hidden; }
+
+  /* Tempi lenti e uguali per tutto ciò che risponde al puntatore */
+  .btn-primary, .btn-secondary, .btn-accent, .pillar-card, .scheda-guida {
+    transition-duration: 0.5s;
+    transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .solo-con-movimento { display: none; }
+}
+
+@keyframes lettura-avanza { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes entra { from { opacity: 0; transform: translate3d(0, 22px, 0); } to { opacity: 1; transform: none; } }
+@keyframes apri { from { opacity: 0; transform: translate3d(0, -8px, 0); } to { opacity: 1; transform: none; } }
+@keyframes foto-respira { from { transform: scale(1); } to { transform: scale(1.07) translate3d(0, -1.2%, 0); } }
+@keyframes luce-passa { from { transform: translate3d(-9%, -5%, 0); } to { transform: translate3d(16%, 9%, 0); } }
+@keyframes segnale-onda { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
+@keyframes freccia-invita { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes insegna-respira { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes polvere-deriva { from { transform: translateX(-10px); } to { transform: translateX(16px); } }
+@keyframes testata-ombra { to { box-shadow: 0 12px 30px -20px rgba(20, 26, 17, 0.5); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Passaggio da una pagina all'altra: dissolvenza, la testata resta al suo posto */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.55s;
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .testata { view-transition-name: testata; }
+
+  /* Entrata: lo script nasconde solo ciò che al caricamento sta sotto lo schermo */
+  .entra-attesa { opacity: 0; }
+  .entra-attesa.entra-ora {
+    animation: entra 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation-delay: var(--entra-ritardo, 0ms);
+  }
+
+  /* Riquadri apribili e menu del telefono */
+  details[open] > :not(summary) { animation: apri 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+  #mobile-menu:not(.hidden) { animation: apri 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+  details > summary > span:last-child { transition-duration: 0.5s; }
+
+  /* Movimenti che continuano */
+  .foto-viva img { animation: foto-respira 26s ease-in-out infinite alternate; transform-origin: 50% 62%; }
+  .luce { animation: luce-passa 34s ease-in-out infinite alternate; }
+  .segnale::after { animation: segnale-onda 3.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
+  .btn-primary .freccia { animation: freccia-invita 3s ease-in-out infinite; }
+  .insegna-viva { transform-box: fill-box; transform-origin: center; animation: insegna-respira 9s ease-in-out infinite alternate; }
+  .polvere-viva { animation: polvere-deriva 19s ease-in-out infinite alternate; }
+
+  /* Risposta al puntatore */
+  .scheda-figura > * { transition: transform 1.4s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .scheda-guida:hover .scheda-figura > * { transform: scale(1.06); }
+  .pillar-card .freccia, .scheda-guida .freccia { transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .pillar-card:hover .freccia, .scheda-guida:hover .freccia { transform: translateX(5px); }
+
+  /* La testata prende un'ombra leggera appena si scorre */
+  @supports (animation-timeline: scroll()) {
+    .testata {
+      animation: testata-ombra linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 140px;
+    }
+  }
+
+  .solo-con-movimento { display: inline; }
+
+  /* Comando «Ferma i movimenti» del piede */
+  html.fermo *:not(.lettura-barra),
+  html.fermo *:not(.lettura-barra)::before,
+  html.fermo *:not(.lettura-barra)::after {
+    animation: none !important;
+  }
+  html.fermo .entra-attesa { opacity: 1 !important; }
+  html.fermo::view-transition-group(*),
+  html.fermo::view-transition-old(*),
+  html.fermo::view-transition-new(*) { animation: none !important; }
+}
+
+@media print {
+  .entra-attesa { opacity: 1 !important; }
+  .lettura-barra { display: none; }
+}
