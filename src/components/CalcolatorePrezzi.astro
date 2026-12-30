@@ -106,6 +106,8 @@
     const range = document.getElementById('calc-range');
     const note = document.getElementById('calc-note');
     if (!form) return;
+    // «3.000» e non «3000», come nel resto del sito
+    const euro = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -119,14 +121,21 @@
       // base €5.500 → moltiplicatori
       const base = 5500;
       const core = base * brand * year * size * cond;
-      const withAcc = core * (1 + accs);
+      const grezzo = core * (1 + accs);
+      // Confini dell'usato scritti nelle guide: da 3.000 € (unità da rifare) a 55.000 € (pari al nuovo).
+      // Gli stessi numeri stanno in WebMcpTools.astro e in functions/mcp/index.ts.
+      const minimo = 3000 / 0.85;
+      const massimo = 55000 / 1.15;
+      const withAcc = Math.min(Math.max(grezzo, minimo), massimo);
       const low = Math.round(withAcc * 0.85 / 100) * 100;
       const high = Math.round(withAcc * 1.15 / 100) * 100;
       const center = Math.round(withAcc / 100) * 100;
 
-      range.innerHTML = `<span class="whitespace-nowrap">€ ${low.toLocaleString('it-IT')}</span> – <span class="whitespace-nowrap">€ ${high.toLocaleString('it-IT')}</span>`;
+      range.innerHTML = `<span class="whitespace-nowrap">€ ${euro(low)}</span> – <span class="whitespace-nowrap">€ ${euro(high)}</span>`;
 
-      let msg = `Valore centrale stimato: <strong>€ ${center.toLocaleString('it-IT')}</strong>. `;
+      let msg = `Valore centrale stimato: <strong>€ ${euro(center)}</strong>. `;
+      if (grezzo > massimo) msg += 'È il tetto dell\'usato, vicino al prezzo di una casa nuova: prima di trattare chiedi un preventivo anche sul nuovo. ';
+      if (grezzo < minimo) msg += 'È il minimo dell\'usato: a questa cifra contano più i lavori e il trasporto che il prezzo. ';
       if (cond <= 0.6) msg += 'Prezzo nella parte bassa: ricorda di aggiungere il budget per ristrutturazione (1.500–6.000 € tipici). ';
       else if (cond >= 1.2) msg += 'Casa in ottime condizioni: poche occasioni sotto questa fascia, valuta più offerte simili prima di trattare. ';
       if (size >= 1.25) msg += 'Le dimensioni grandi richiedono trasporto eccezionale: aggiungi 1.500–4.000 € se la sposti. ';

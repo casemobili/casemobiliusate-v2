@@ -1,7 +1,7 @@
 ---
 // Cookie banner GDPR + Provvedimento Garante 10/06/2021
 // 3 opzioni equivalenti: "Accetta tutti", "Rifiuta tutti", "Personalizza"
-// Solo cookie tecnici prima del consenso. AWeber/analytics caricati solo dopo opt-in.
+// Solo cookie tecnici prima del consenso. Oggi nessuna categoria facoltativa carica qualcosa.
 //
 // Stato consenso in localStorage 'cmu_consent_v1':
 //   { v: 1, ts: timestamp, analytics: bool, marketing: bool }
@@ -15,7 +15,7 @@
   <div class="cmu-cookie-content" role="document">
     <h2 id="cmu-cookie-title">Cookie e privacy</h2>
     <p id="cmu-cookie-desc">
-      Usiamo cookie tecnici (necessari) e, con il tuo consenso, cookie di analytics anonimi e marketing.
+      Oggi usiamo solo cookie tecnici, necessari al sito. Analytics anonimi e marketing partirebbero solo con il tuo consenso.
       Puoi accettare tutti, rifiutarli tutti, o scegliere quali categorie.
       Maggiori dettagli nella <a href="/cookie-policy">Cookie Policy</a> e <a href="/privacy">Privacy Policy</a>.
     </p>
@@ -27,11 +27,11 @@
       </label>
       <label class="cmu-cookie-cat">
         <input type="checkbox" id="cmu-cat-analytics" />
-        <span><strong>Analytics anonimi</strong>: misurano traffico aggregato per migliorare il sito (no profilazione)</span>
+        <span><strong>Analytics anonimi</strong>: oggi non attivi, in futuro solo traffico aggregato senza profilazione</span>
       </label>
       <label class="cmu-cookie-cat">
         <input type="checkbox" id="cmu-cat-marketing" />
-        <span><strong>Marketing/Newsletter</strong>: caricamento del form di iscrizione AWeber (solo se ti iscrivi)</span>
+        <span><strong>Marketing</strong>: oggi non attivi; per iscriverti alla newsletter non serve accettarli</span>
       </label>
     </div>
 

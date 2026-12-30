@@ -190,7 +190,8 @@ function stimaPrezzo(args: Record<string, unknown>) {
   }
 
   const bonus = accessori.reduce((tot, a) => tot + (ACCESSORI[String(a).toLowerCase().trim()] ?? 0), 0);
-  const centro = 5500 * mMarca * mAnno * mDim * mCond * (1 + bonus);
+  // Stessi confini del calcolatore: da 3.000 a 55.000 €
+  const centro = Math.min(Math.max(5500 * mMarca * mAnno * mDim * mCond * (1 + bonus), 3000 / 0.85), 55000 / 1.15);
 
   const avvertenze = ['Il trasporto non è incluso: vale tipicamente 1.500-4.000 € a seconda della distanza.'];
   if (mCond <= 0.6) avvertenze.push('Condizioni basse: prevedere 1.500-6.000 € di lavori.');

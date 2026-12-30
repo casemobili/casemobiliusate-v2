@@ -30,7 +30,7 @@
         veranda: 0.1, 'aria-condizionata': 0.06, casetta: 0.05, mobili: 0.04, targata: 0.03,
       };
       const euro = (n: number) =>
-        '€ ' + (Math.round(n / 100) * 100).toLocaleString('it-IT');
+        '€ ' + String(Math.round(n / 100) * 100).replace(/\B(?=(\d{3})+$)/g, '.');
 
       const tools = [
         {
@@ -58,7 +58,8 @@
             }
             const bonus = (Array.isArray(args.accessori) ? args.accessori : [])
               .reduce((t: number, a: string) => t + (ACCESSORI[String(a).toLowerCase().trim()] ?? 0), 0);
-            const centro = 5500 * mMarca * mAnno * mDim * mCond * (1 + bonus);
+            // Stessi confini del calcolatore: da 3.000 a 55.000 €
+            const centro = Math.min(Math.max(5500 * mMarca * mAnno * mDim * mCond * (1 + bonus), 3000 / 0.85), 55000 / 1.15);
             const testo = [
               `Fascia stimata: ${euro(centro * 0.85)} – ${euro(centro * 1.15)}`,
               `Valore centrale: ${euro(centro)}`,

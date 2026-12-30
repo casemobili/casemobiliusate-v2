@@ -1,104 +1,55 @@
 ---
+import ModuloIscrizione from '~/components/ModuloIscrizione.astro';
+
 interface Props {
   title?: string;
   subtitle?: string;
-  variant?: 'inline' | 'centered' | 'sidebar';
+  /** Indirizzo della pagina che ospita il riquadro: dopo l'invio si torna qui */
+  pagina?: string;
 }
 
 const {
   title = 'Resta aggiornato sul mondo delle case mobili',
   subtitle = 'Una mail al mese: novità normative, modelli del momento, occasioni segnalate. Niente spam.',
-  variant = 'centered',
+  pagina = '/',
 } = Astro.props;
 ---
 
-<section class:list={[
-  'rounded-xl my-8 md:my-12 border',
-  variant === 'sidebar' ? 'p-5' : 'p-6 md:p-10',
-  variant === 'centered' ? 'text-center' : '',
-]} style="background-color:var(--color-linen-50);border-color:var(--color-linen-200)">
+<section id="iscrizione" class="rounded-xl my-8 md:my-12 border p-6 md:p-10 text-center" style="background-color:var(--color-linen-50);border-color:var(--color-linen-200);scroll-margin-top:6rem">
   <h3 style="margin-top:0">{title}</h3>
   <p class="text-base mt-2 mb-6" style="color:var(--color-ink-700)">{subtitle}</p>
 
-  <div class:list={['max-w-xl', variant === 'centered' ? 'mx-auto' : '']} data-aweber-placeholder>
-    <div class="AW-Form-582205026"></div>
+  <p id="iscrizione-fatta" role="status" hidden class="max-w-xl mx-auto mb-6 px-4 py-3 rounded-md text-left" style="background-color:var(--color-forest-50);color:var(--color-forest-800);border-left:4px solid var(--color-forest-500)"></p>
+
+  <div class="max-w-md mx-auto">
+    <ModuloIscrizione id="modulo-newsletter" ritorno={`${pagina}#iscrizione`} pulsante="Iscriviti alla newsletter" />
   </div>
 
-  <p class="text-xs mt-4" style="color:var(--color-ink-500)">
-    Iscrivendoti accetti la nostra <a href="/privacy" class="underline">privacy policy</a> e la <a href="/cookie-policy" class="underline">cookie policy</a>. Disiscrizione con un click in fondo a ogni email.
-  </p>
+  <p class="text-xs mt-4 mb-0" style="color:var(--color-ink-500)">Disiscrizione con un click in fondo a ogni email.</p>
 </section>
 
-<script is:inline>
-  // GDPR: AWeber caricato SOLO dopo consenso "marketing" via cookie banner.
-  (function() {
-    var MOUNT = 'AW-Form-582205026';
-    var SCRIPT_ID = 'aweber-wjs-eq9v66aor';
+<script>
+  const CHIAVE = 'cmu_iscritto';
+  const modulo = document.getElementById('modulo-newsletter') as HTMLFormElement;
+  const pulsante = modulo.querySelector('button')!;
+  const fatta = document.getElementById('iscrizione-fatta')!;
 
-    function containers() {
-      return document.querySelectorAll('[data-aweber-placeholder]');
-    }
-    function formGiaRenderizzato() {
-      return !!document.querySelector('[data-aweber-placeholder] input[type="email"], [data-aweber-placeholder] form');
-    }
-    // Il segnaposto sostituisce l'innerHTML del contenitore e quindi CANCELLA il
-    // punto di innesto di AWeber. Senza ripristinarlo, lo script si carica e non
-    // trova dove scrivere: il form non compare mai dopo il consenso.
-    function ripristinaMount() {
-      containers().forEach(function(c) {
-        if (!c.querySelector('.' + MOUNT)) c.innerHTML = '<div class="' + MOUNT + '"></div>';
-      });
-    }
-    function loadAweber() {
-      if (formGiaRenderizzato()) return;
-      ripristinaMount();
-      var d = document;
-      // Se lo script era gia' stato iniettato quando il mount non esisteva, va
-      // rimosso e re-iniettato: altrimenti non gira una seconda volta.
-      var vecchio = d.getElementById(SCRIPT_ID);
-      if (vecchio && vecchio.parentNode) vecchio.parentNode.removeChild(vecchio);
-      var js = d.createElement('script');
-      js.id = SCRIPT_ID;
-      js.async = true;
-      js.src = 'https://forms.aweber.com/form/26/582205026.js';
-      d.body.appendChild(js);
-      // Rete di sicurezza: se AWeber non risponde, l'utente non resta davanti a
-      // un riquadro vuoto senza capire perche'.
-      setTimeout(function() {
-        if (formGiaRenderizzato()) return;
-        containers().forEach(function(c) {
-          if (!c.querySelector('.' + MOUNT)) return;
-          c.innerHTML = '<div style="background:rgba(31,42,27,0.04);border:1px dashed rgba(31,42,27,0.2);padding:1.25rem;border-radius:8px;text-align:center;font-size:0.92rem;color:var(--color-ink-700)">' +
-            '<p style="margin:0 0 0.75rem 0">Non riusciamo a caricare il modulo di iscrizione. Riprova, oppure scrivici a <a href="mailto:info@casemobiliusate.com?subject=Iscrizione%20newsletter" style="text-decoration:underline">info@casemobiliusate.com</a> e ti iscriviamo noi.</p>' +
-            '<button type="button" onclick="window.location.reload()" style="background:var(--color-forest-700);color:#FAF7F0;padding:0.5rem 1.25rem;border-radius:6px;border:none;font-weight:600;cursor:pointer;font-size:0.9rem">Riprova</button>' +
-            '</div>';
-        });
-      }, 6000);
-    }
-    function showPlaceholder() {
-      containers().forEach(function(c) {
-        if (c.querySelector('button[data-aweber-cta]')) return;
-        c.innerHTML = '<div style="background:rgba(31,42,27,0.04);border:1px dashed rgba(31,42,27,0.2);padding:1.25rem;border-radius:8px;text-align:center;font-size:0.92rem;color:var(--color-ink-700)">' +
-          '<p style="margin:0 0 0.75rem 0">Per visualizzare il form di iscrizione devi accettare i cookie di marketing.</p>' +
-          '<button type="button" data-aweber-cta onclick="window.cmuConsent && window.cmuConsent.show()" style="min-height:2.75rem;background:var(--color-forest-700);color:#FAF7F0;padding:0.5rem 1.25rem;border-radius:6px;border:none;font-weight:600;cursor:pointer;font-size:0.9rem">Gestisci preferenze cookie</button>' +
-          '</div>';
-      });
-    }
-    function checkAndLoad() {
-      var consent = window.cmuConsent && window.cmuConsent.get();
-      if (consent && consent.marketing) loadAweber();
-      else showPlaceholder();
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', checkAndLoad);
-    } else {
-      checkAndLoad();
-    }
-    // Vale in entrambi i versi: se il consenso marketing viene revocato dopo che
-    // il form e' comparso, il form va tolto e rimesso il segnaposto.
-    window.addEventListener('cmu:consent-updated', function(e) {
-      if (e.detail && e.detail.marketing) loadAweber();
-      else showPlaceholder();
-    });
-  })();
+  function mostraEsito() {
+    let inviato = false;
+    try { inviato = sessionStorage.getItem(CHIAVE) === '1'; } catch { /* resta senza messaggio */ }
+    fatta.hidden = !inviato;
+    if (inviato) fatta.textContent = "Modulo inviato. Se ti arriva una mail di conferma, aprila per completare l'iscrizione.";
+  }
+  // L'evento parte solo se il browser ha già accettato nome, email e consenso
+  modulo.addEventListener('submit', () => {
+    try { sessionStorage.setItem(CHIAVE, '1'); } catch { /* l'invio parte lo stesso */ }
+    pulsante.textContent = 'Invio in corso';
+  });
+  // Chi torna indietro dopo l'invio ritrova la pagina com'era: va aggiornata
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    pulsante.textContent = modulo.dataset.pulsante!;
+    mostraEsito();
+  });
+  mostraEsito();
 </script>
