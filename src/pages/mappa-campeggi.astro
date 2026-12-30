@@ -11,12 +11,13 @@ import campeggiData from '~/data/campeggi.json';
 const url = '/mappa-campeggi';
 const fullUrl = `https://www.casemobiliusate.com${url}`;
 const title = 'Mappa campeggi per case mobili usate in Italia: 64 aree';
-const description = '480 campeggi italiani in 64 aree geografiche che accettano case mobili usate da privati. Mappa interattiva con prezzi piazzola, stagione, tutto-anno.';
 
 const previewAreas = campeggiData.areas.filter((a: any) => a.preview);
 const totalAreas = campeggiData.areas.length;
 const totalStructures = campeggiData.areas.reduce((sum: number, a: any) => sum + a.totaleStrutture, 0);
 const totalAcceptingPrivati = campeggiData.areas.reduce((sum: number, a: any) => sum + a.accettaPrivati, 0);
+// I numeri vengono dai dati della mappa: non scriverli a mano.
+const description = `${totalStructures} campeggi italiani in ${totalAreas} aree geografiche, ${totalAcceptingPrivati} accettano case mobili usate da privati. Mappa interattiva con prezzi piazzola, stagione, tutto-anno.`;
 
 const faq = [
   { q: 'Cosa rappresentano i pin sulla mappa?', a: 'Ogni pin è un\'<strong>area geografica</strong> (Comune o macro-zona) con dati aggregati: numero campeggi presenti che accettano case mobili da privati, numero di quelli aperti tutto l\'anno, range prezzi piazzola tipico, stagione di apertura standard. I pin NON identificano singole strutture: per indicazioni su campeggi specifici, scrivi a info@casemobiliusate.com per consulenza personalizzata.' },
