@@ -15,9 +15,9 @@ const title = 'Scorta tecnica trasporto casa mobile: costi al km e simulatore (2
 const description = 'Scorta tecnica trasporto casa mobile 2027: oltre i 3 m di larghezza serve scorta. Simulatore costo al km, requisiti, permessi, finestre orarie e calcolo totale.';
 
 const faq = [
-  { q: 'Quando scatta l\'obbligo di scorta tecnica?', a: 'In Italia (Codice della Strada art. 10 + Direttiva Min. Infrastrutture): scorta tecnica <strong>1 vettura</strong> per larghezza compresa <strong>tra 2,55 e 3,00 metri</strong>; scorta tecnica <strong>2 vetture</strong> (1 davanti, 1 dietro) per larghezza <strong>oltre 3,00 metri</strong> o lunghezza oltre 25 m. Per altezze oltre 4,50 m anche scorta dedicata "altezza". Per peso oltre 56 t serve anche perizia statica ponti. La maggior parte delle case mobili 8x4, 9x4, 10x4 supera i 3 m con telai e veranda inclusa: scorta 2 vetture obbligatoria.' },
+  { q: 'Quando scatta l\'obbligo di scorta tecnica?', a: 'Oltre i <strong>3,00 metri di larghezza</strong>, sempre (art. 16 del Regolamento del Codice della Strada). Tra 2,55 e 3,00 metri serve l\'autorizzazione, mentre la scorta diventa obbligatoria solo se il percorso ha corsie più strette di 3,50 metri, come capita nelle strade locali. Serve anche quando il convoglio supera i 25 metri di lunghezza. Una casa mobile 8x4, 9x4 o 10x4 è larga 4 metri e viaggia con <strong>due autoveicoli di scorta</strong>. Se con gronde e sporgenze supera i 4,00 metri, sulle strade a una corsia per senso gli autoveicoli diventano <strong>tre</strong>.' },
   { q: 'Quanto costa la scorta tecnica al km?', a: 'Range 2027: <strong>scorta singola</strong> 1,80-2,80 €/km + 250-450 € forfait base; <strong>scorta doppia</strong> 3,20-4,80 €/km + 400-700 € forfait base. Esempio: trasporto 400 km con scorta doppia = 400 × 4 € + 550 € = <strong>2.150 €</strong> di sola scorta (oltre il costo trasporto base 1.800-2.500 €). Totale tipico trasporto + scorta per 400 km: <strong>4.000-5.500 €</strong>.' },
-  { q: 'Posso evitare la scorta riducendo la larghezza?', a: 'In alcuni casi sì. Smontaggio veranda, accessori esterni, scaletta/dehor può ridurre la larghezza utile sotto i 3,00 m (a volte sotto i 2,55 m). Costo smontaggio + rimontaggio: 600-1.500 €. Risparmio potenziale: 2.000-4.000 € in costi scorta. Conviene quando trasporto &gt;200 km. Verifica con ditta trasporti in fase preventivo.' },
+  { q: 'Posso evitare la scorta riducendo la larghezza?', a: 'Solo se la struttura è stretta. Una casa larga 3 metri che con le sporgenze arriva a 3,30 può tornare a 3,00 e passare da due autoveicoli di scorta a uno. Una casa larga 4 metri resta larga 4 metri anche senza veranda, quindi i due autoveicoli restano. Con le tariffe di questa pagina il passaggio da due a uno fa risparmiare circa <strong>540 € su 200 km</strong> e <strong>1.950 € su 1.000 km</strong>, contro 800-1.600 € di smontaggio e rimontaggio: conviene oltre i 500 km circa.' },
   { q: 'Quali sono le finestre orarie per trasporto eccezionale con scorta?', a: 'Tipicamente <strong>orari notturni</strong> (22:00-06:00) per trasporti su autostrada/superstrada, <strong>fuori ore di punta</strong> (10:00-15:00 + sabato/festivi) per strade ordinarie. Vietato in: <strong>1)</strong> giorni di particolare traffico (esodi estivi, festivi); <strong>2)</strong> condizioni meteo avverse (vento &gt;50 km/h, pioggia intensa, neve); <strong>3)</strong> alcuni Comuni con divieti specifici (centri storici, ZTL). Le finestre orarie possono raddoppiare durata percorso vs trasporto standard.' },
 ];
 
@@ -55,7 +55,7 @@ const vociIndice = [
       <div class="eyebrow mb-3">Trasporto · Scorta tecnica</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
-        Quando la larghezza supera i 3 metri, alla casa mobile in trasporto serve scorta tecnica obbligatoria: 2 vetture lampeggianti che precedono e seguono il convoglio. Costo aggiuntivo significativo (1.500-4.500 € secondo distanza), ma evitabile in alcuni casi smontando accessori. Ecco il simulatore costi al km.
+        Quando la larghezza supera i 3 metri, la casa mobile in trasporto deve avere la scorta tecnica. Quanti autoveicoli servono dipende dalla larghezza e dal tipo di strada: per una casa larga 4 metri sono due. Il costo aggiuntivo pesa (1.500-4.500 € secondo distanza). Qui trovi le regole, il simulatore dei costi al km e i casi in cui la spesa si riduce davvero.
       </p>
       <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
@@ -69,31 +69,35 @@ const vociIndice = [
 
     <div class="prose-article mt-8">
       <Tldr>
-        <p class="m-0">Scorta tecnica obbligatoria: <strong>1 vettura</strong> tra 2,55-3,00 m larghezza, <strong>2 vetture</strong> oltre 3,00 m. Costo scorta al km: <strong>2,30 €/km singola, 4,00 €/km doppia</strong> + forfait 350-700 €. Per casa mobile media (8x4 m con veranda, larghezza 3,2-3,5 m) trasporto 400 km: <strong>4.000-5.500 €</strong> totali. Smontare veranda può ridurre sotto 3,00 m e risparmiare 2.000-4.000 €.</p>
+        <p class="m-0">Scorta tecnica obbligatoria <strong>oltre i 3,00 m di larghezza</strong>, e sotto i 3 m solo dove la corsia è più stretta di 3,50 m. Una casa larga 4 m viaggia con <strong>due autoveicoli</strong>. Costo scorta al km: <strong>2,30 €/km singola, 4,00 €/km doppia</strong> + forfait 350-700 €. Per una 8x4 m, trasporto di 400 km: <strong>4.000-5.500 €</strong> totali. Smontare la veranda riduce la scorta solo se la struttura è larga 3 m.</p>
       </Tldr>
 
       <Indice titoli={vociIndice} faq forma="riquadro" />
 
       <h2 id="quando-scatta-la-scorta">Quando scatta la scorta</h2>
-      <p>I limiti normativi (Codice della Strada art. 10 + Direttiva Min. Infrastrutture e Trasporti):</p>
+      <p>Oltre i 2,55 m di larghezza (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art61" rel="noopener">art. 61 del Codice della Strada</a>) serve l'autorizzazione al trasporto eccezionale. La scorta è un obbligo in più: scatta sempre oltre i 3,00 m (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1992-12-16;495~art16" rel="noopener">art. 16 del Regolamento</a>). Quanti autoveicoli servono lo dice il disciplinare delle scorte tecniche (D.M. 18 luglio 1997, modificato fino al 2014):</p>
 
       <div class="table-scroll">
       <table>
         <thead>
-          <tr><th>Caratteristica casa mobile</th><th>Tipologia scorta</th><th>Costo aggiuntivo tipico</th></tr>
+          <tr><th>Larghezza</th><th>Scorta in autostrada</th><th>Scorta a una corsia per senso</th><th>Costo tipico</th></tr>
         </thead>
         <tbody>
-          <tr><td>Larghezza ≤ 2,55 m</td><td>Nessuna scorta (trasporto standard)</td><td>0 €</td></tr>
-          <tr><td>Larghezza 2,55 - 3,00 m</td><td>Scorta singola (1 vettura davanti)</td><td>800-1.500 €</td></tr>
-          <tr><td>Larghezza > 3,00 m</td><td>Scorta doppia (1 davanti + 1 dietro)</td><td>1.500-4.500 €</td></tr>
-          <tr><td>Lunghezza > 25 m (autoarticolato)</td><td>Scorta doppia + autorizzazione speciale</td><td>2.000-5.000 €</td></tr>
-          <tr><td>Altezza > 4,50 m</td><td>Scorta dedicata "altezza" (verifica cavi aerei)</td><td>+500-1.500 €</td></tr>
-          <tr><td>Peso > 56 t complessive</td><td>Scorta doppia + perizia statica ponti</td><td>+800-2.000 €</td></tr>
+          <tr><td>Fino a 2,55 m</td><td>Nessuna</td><td>Nessuna</td><td>0 €</td></tr>
+          <tr><td>Da 2,55 a 3,00 m</td><td>Uno, se la corsia è sotto 3,50 m</td><td>Uno, se la corsia è sotto 3,50 m</td><td>0-1.500 €</td></tr>
+          <tr><td>Da 3,00 a 3,20 m</td><td>Uno</td><td>Uno, con due persone</td><td>800-1.500 €</td></tr>
+          <tr><td>Da 3,20 a 3,60 m</td><td>Uno</td><td>Due</td><td>1.500-4.500 €</td></tr>
+          <tr><td>Da 3,60 a 4,00 m</td><td>Due</td><td>Due</td><td>1.500-4.500 €</td></tr>
+          <tr><td>Da 4,00 a 4,50 m</td><td>Due</td><td>Tre</td><td>Da preventivo</td></tr>
         </tbody>
       </table>
       </div>
 
-      <p>Per la casa mobile media italiana (8x4 m con veranda + dehor): larghezza utile telaio + accessori = 3,20-3,50 m. <strong>Scorta doppia obbligatoria</strong>.</p>
+      <p>I numeri indicano gli autoveicoli di scorta. La colonna dell'autostrada vale anche per le superstrade, e la tabella per un mezzo che resta nelle lunghezze ordinarie. Un convoglio più lungo può richiedere un autoveicolo in più, e oltre i 25 m la scorta è obbligatoria a qualunque larghezza. L'ente che rilascia l'autorizzazione la impone anche quando l'ingombro in curva supera la corsia, quando la velocità consentita è molto bassa (sotto i 30 km/h, 40 in autostrada) o quando il carico sporge dietro per più di 4/10 della lunghezza del veicolo.</p>
+
+      <p>Una casa mobile 8x4 m è larga 4 metri: <strong>due autoveicoli per tutto il percorso</strong>. Conta il punto più largo, quindi gronde e staffe comprese. Se si superano i 4,00 m, nei tratti a una corsia per senso, cioè quasi sempre gli ultimi chilometri prima del campeggio, gli autoveicoli diventano tre.</p>
+
+      <p>La scorta della Polizia Stradale per i trasporti eccezionali non esiste più dal 13 agosto 2010: la fanno imprese private con personale abilitato. La Polizia interviene solo se il passaggio obbliga a chiudere del tutto la strada.</p>
 
       <h2 id="simulatore-costo-al-km">Simulatore costo al km</h2>
       <p>Tabella aggregata da preventivi raccolti tra gennaio-aprile 2026 da diverse ditte specializzate operanti in Italia. Prezzi indicativi per casa mobile media 8x4 m peso 4-5 t:</p>
@@ -128,6 +132,8 @@ const vociIndice = [
       </table>
       </div>
 
+      <p>Una 8x4 m usa sempre la colonna con scorta doppia. La scorta singola riguarda le case larghe fino a 3,20 m.</p>
+
       <p><strong>Formula scorta singola</strong>: distanza × 2,30 €/km + 350-450 € forfait</p>
       <p><strong>Formula scorta doppia</strong>: distanza × 4,00 €/km + 550-700 € forfait</p>
 
@@ -135,20 +141,20 @@ const vociIndice = [
 
       <h2 id="composizione-scorta-tecnica">Composizione scorta tecnica</h2>
 
-      <h3>Scorta singola (larghezza 2,55-3,00 m)</h3>
-      <p>1 vettura "apri-pista" davanti al convoglio:</p>
+      <h3>Scorta singola: un autoveicolo</h3>
+      <p>Sulle strade a carreggiata unica precede il convoglio, a una distanza tra 50 e 500 metri. Sulle strade a carreggiate separate lo segue, tra 30 e 150 metri:</p>
       <ul>
         <li>Auto/SUV con lampeggianti gialli intermittenti</li>
         <li>Cartellonistica "trasporto eccezionale" frontale e posteriore</li>
-        <li>Conducente con qualifica scorta tecnica (corso specifico)</li>
+        <li>Alla guida una persona abilitata alla scorta tecnica, con esame davanti alla Polizia Stradale</li>
         <li>Radio comunicazione con ditta trasporti</li>
         <li>Funzione: segnalare presenza convoglio, gestire incroci, allertare polizia se necessario</li>
       </ul>
 
-      <h3>Scorta doppia (larghezza > 3,00 m)</h3>
-      <p>2 vetture: 1 davanti "apri-pista" + 1 dietro "chiudi-pista":</p>
+      <h3>Scorta doppia: due autoveicoli</h3>
+      <p>Sulle strade a carreggiata unica uno sta davanti e uno dietro. In autostrada e sulle strade a carreggiate separate stanno entrambi dietro, a protezione del convoglio:</p>
       <ul>
-        <li>Stessa configurazione delle scorta singola, raddoppiata</li>
+        <li>Stesse dotazioni della scorta singola, su due mezzi</li>
         <li>La vettura dietro impedisce sorpassi pericolosi durante manovre del convoglio</li>
         <li>Coordina cambi corsia in autostrada (obbligo: corsia centrale o destra in alcuni casi)</li>
         <li>Gestisce situazioni di emergenza posteriore (es. veicoli che si avvicinano troppo)</li>
@@ -160,7 +166,7 @@ const vociIndice = [
 
       <ol>
         <li><strong>Valutazione percorso</strong>: la ditta studia tracciato dal punto di partenza al campeggio di destinazione. Identifica strade percorribili, ZTL, ponti con limiti peso, gallerie con limiti altezza</li>
-        <li><strong>Richiesta autorizzazione</strong>: alla Polizia Provinciale (per percorsi entro provincia) o ANAS (per autostrade/strade nazionali). Iter 7-15 giorni</li>
+        <li><strong>Richiesta autorizzazione</strong>: ad ANAS per le strade statali, alla società concessionaria per le autostrade, alla Regione per tutte le altre (spesso con delega alla Provincia o al Comune). La domanda va presentata almeno 15 giorni prima del viaggio e l'ente risponde entro 15 giorni</li>
         <li><strong>Autorizzazione comunale</strong>: per Comuni attraversati con ZTL o limiti specifici. Iter 5-10 giorni per Comune</li>
         <li><strong>Coordinamento scorta</strong>: ditta scorta tecnica viene allertata su data e percorso confermati</li>
         <li><strong>Verifica meteo 48h prima</strong>: se vento &gt;50 km/h o pioggia intensa, trasporto rinviato</li>
@@ -172,12 +178,12 @@ const vociIndice = [
       <h2 id="strategie-per-ridurre-costo-scorta">Strategie per ridurre costo scorta</h2>
 
       <h3>1. Smontaggio veranda e accessori</h3>
-      <p>Misura più efficace. Una casa mobile 8x4 m ha telaio nominale 4,02 m (sotto i limiti standard). Veranda in legno aggiunge 60-80 cm. Smontaggio veranda + dehor + scaletta riduce larghezza utile spesso sotto i 3,00 m, talvolta sotto i 2,55 m.</p>
+      <p>Veranda, dehor e scaletta si smontano comunque, perché non viaggiano attaccati alla casa. La scorta però si riduce solo in due casi: una casa larga 3 m che con le sporgenze arriva a 3,30-3,40 m, e una casa da 4 m che con gronde o staffe supera i 4,00 m e farebbe scattare il terzo autoveicolo. Una 8x4 m senza veranda resta larga 4 m e tiene i suoi due autoveicoli.</p>
       <ul>
         <li>Costo smontaggio: 400-800 € (mezza giornata + 1 operaio)</li>
         <li>Costo rimontaggio in piazzola arrivo: 400-800 €</li>
-        <li>Risparmio scorta: 1.500-4.000 € secondo distanza</li>
-        <li><strong>ROI</strong>: positivo per percorsi &gt;200 km</li>
+        <li>Risparmio da due autoveicoli a uno: circa 540 € su 200 km, 880 € su 400 km, 1.950 € su 1.000 km</li>
+        <li><strong>Quando conviene</strong>: per percorsi oltre i 500 km circa</li>
       </ul>
 
       <h3>2. Scelta della stagione</h3>
@@ -192,7 +198,7 @@ const vociIndice = [
       <h2 id="esempi-concreti-di-calcolo-totale">Esempi concreti di calcolo totale</h2>
 
       <h3>Esempio 1: Trasferimento Veneto → Toscana (350 km)</h3>
-      <p>Casa mobile 8x4 m con veranda larga 3,30 m (scorta doppia obbligatoria):</p>
+      <p>Casa mobile 8x3 m che con le sporgenze laterali arriva a 3,30 m (due autoveicoli di scorta fuori dall'autostrada):</p>
       <ul>
         <li>Trasporto base: 1.900 €</li>
         <li>Scorta doppia: 350 × 4 € + 550 € = 1.950 €</li>
@@ -200,11 +206,11 @@ const vociIndice = [
         <li><strong>Totale: 4.100 €</strong></li>
       </ul>
 
-      <p>Se smonti veranda (riduci larghezza a 2,80 m, scorta singola):</p>
+      <p>Se smonti le sporgenze e torni a 3,00 m (un autoveicolo nei tratti con corsie strette):</p>
       <ul>
         <li>Trasporto base: 1.900 €</li>
         <li>Scorta singola: 350 × 2,30 € + 400 € = 1.205 €</li>
-        <li>Smontaggio + rimontaggio veranda: 1.000 €</li>
+        <li>Smontaggio + rimontaggio: 1.000 €</li>
         <li>Permessi: 250 €</li>
         <li><strong>Totale: 4.355 €</strong></li>
       </ul>
@@ -212,7 +218,7 @@ const vociIndice = [
       <p>In questo caso: la differenza è minima (4.100 vs 4.355). Lo smontaggio non conviene a 350 km. Conviene oltre i 500 km.</p>
 
       <h3>Esempio 2: Trasferimento Lombardia → Sicilia (1.450 km + traghetto)</h3>
-      <p>Casa mobile 9x4 m larghezza 3,40 m (scorta doppia obbligatoria):</p>
+      <p>Casa mobile 9x3 m che con le sporgenze arriva a 3,40 m (due autoveicoli di scorta fuori dall'autostrada):</p>
       <ul>
         <li>Trasporto base: 3.500 €</li>
         <li>Scorta doppia: 1.450 × 4 € + 700 € = 6.500 €</li>
@@ -222,7 +228,7 @@ const vociIndice = [
         <li><strong>Totale: 12.600 €</strong></li>
       </ul>
 
-      <p>Smontando veranda + accessori (riduci a 2,75 m, scorta singola):</p>
+      <p>Smontando le sporgenze e tornando a 3,00 m (un autoveicolo nei tratti con corsie strette):</p>
       <ul>
         <li>Trasporto base: 3.500 €</li>
         <li>Scorta singola: 1.450 × 2,30 € + 450 € = 3.785 €</li>
@@ -233,7 +239,7 @@ const vociIndice = [
         <li><strong>Totale: 11.385 €</strong></li>
       </ul>
 
-      <p>Risparmio: 1.215 €. Lo smontaggio inizia a convenire significativamente.</p>
+      <p>Risparmio: 1.215 €. Qui lo smontaggio conviene. Con una casa larga 4 m questo secondo conto non esiste: i due autoveicoli servono anche senza accessori.</p>
 
       <LeadMagnet
         title="Trasporto previsto > 300 km? Verifichiamo se conviene smontare veranda"

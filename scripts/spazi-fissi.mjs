@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const SALTA = /^(script|style|textarea|select|svg|noscript|template|pre|code|h[1-6])$/;
-const UNITA = /(\d) (?=(?:€|m²|mq|kg|km)(?![\p{L}\d]))/gu;
+const UNITA = /(\d) (?=(?:€|m²|mq|kg|km|cm|mm|m)(?![\p{L}\d]))/gu;
 
 function lega(html) {
   const inizio = html.search(/<body[\s>]/);
