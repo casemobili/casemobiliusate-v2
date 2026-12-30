@@ -110,12 +110,11 @@ const ogImage = image.startsWith('http') ? image : `${SITE.url}${image}`;
     <SchemaOrganization />
     <slot name="head" />
 
-    {/* Chi ha scelto «Ferma i movimenti» nel piede li trova fermi dal primo istante */}
-    <script is:inline>try{if(localStorage.getItem('cmu_movimento')==='fermo')document.documentElement.classList.add('fermo')}catch(e){}</script>
+    {/* html.muovi: i movimenti partono se il sistema li ammette o se la persona li ha chiesti; la sua scelta vince sempre */}
+    <script is:inline>(function(){var s=null;try{s=localStorage.getItem('cmu_movimento')}catch(e){}if(s==='attivo'||(s!=='fermo'&&matchMedia('(prefers-reduced-motion: no-preference)').matches))document.documentElement.classList.add('muovi');try{if(sessionStorage.getItem('cmu_casetta'))document.documentElement.classList.add('arrivata')}catch(e){}})()</script>
   </head>
   <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-white focus:px-3 focus:py-2 focus:rounded">Vai al contenuto</a>
-    <div class="lettura-barra" aria-hidden="true"></div>
     <Header />
     {showHero && <PillarHero pillarSlug={pillarSlug} />}
     <main id="main">
@@ -146,8 +145,7 @@ const ogImage = image.startsWith('http') ? image : `${SITE.url}${image}`;
 
       // Entrata lenta dei blocchi. Si nasconde solo ciò che al caricamento sta sotto lo schermo:
       // la prima schermata resta com'è, così il tempo di caricamento percepito non cambia.
-      const movimentoAmmesso = window.matchMedia('(prefers-reduced-motion: no-preference)').matches
-        && !radice.classList.contains('fermo');
+      const movimentoAmmesso = radice.classList.contains('muovi');
       if (movimentoAmmesso && 'IntersectionObserver' in window) {
         const blocchi = '[data-entra], .pillar-card, .scheda-guida, main details, .prose-article .tldr-box, .prose-article .table-scroll, .prose-article figure, .prose-article blockquote';
         const limite = window.innerHeight * 0.92;
@@ -171,7 +169,7 @@ const ogImage = image.startsWith('http') ? image : `${SITE.url}${image}`;
             const el = voce.target as HTMLElement;
             osserva.unobserve(el);
             inAttesa.delete(el);
-            el.style.setProperty('--entra-ritardo', `${Math.min(ordine++, 5) * 130}ms`);
+            el.style.setProperty('--entra-ritardo', `${Math.min(ordine++, 5) * 90}ms`);
             el.classList.add('entra-ora');
             el.addEventListener('animationend', (e) => { if (e.target === el) libera(el); });
           }
@@ -187,24 +185,60 @@ const ogImage = image.startsWith('http') ? image : `${SITE.url}${image}`;
         inAttesa.forEach((el) => osserva.observe(el));
       }
 
-      // Comando del piede: ferma o riattiva i movimenti e ricorda la scelta su questo dispositivo.
-      const comando = document.getElementById('ferma-movimenti');
-      if (comando) {
-        const scrivi = () => {
-          const fermo = radice.classList.contains('fermo');
-          comando.textContent = fermo ? 'Riattiva i movimenti' : 'Ferma i movimenti';
-          comando.setAttribute('aria-pressed', String(fermo));
-        };
-        scrivi();
-        comando.addEventListener('click', () => {
-          const fermo = radice.classList.toggle('fermo');
-          try {
-            if (fermo) localStorage.setItem('cmu_movimento', 'fermo');
-            else localStorage.removeItem('cmu_movimento');
-          } catch { /* memoria del browser non disponibile: la scelta vale per questa pagina */ }
-          scrivi();
+      // Scene: si muovono solo quando sono sullo schermo; un tocco fa saltare la casetta.
+      // L'arrivo si vede una volta per visita: poi la casetta è già parcheggiata.
+      document.querySelectorAll<HTMLElement>('.scena').forEach((scena) => {
+        scena.querySelector('.veicolo')?.addEventListener('animationend', (e) => {
+          if ((e as AnimationEvent).animationName !== 'arriva') return;
+          try { sessionStorage.setItem('cmu_casetta', '1'); } catch { /* si rivedrà alla pagina dopo */ }
         });
+        const veicolo = scena.querySelector<HTMLElement>('.casetta');
+        veicolo?.addEventListener('click', () => {
+          if (!radice.classList.contains('muovi')) return;
+          veicolo.classList.remove('salta');
+          requestAnimationFrame(() => requestAnimationFrame(() => veicolo.classList.add('salta')));
+        });
+        veicolo?.addEventListener('animationend', (e) => { if (e.target === veicolo) veicolo.classList.remove('salta'); });
+        if (!('IntersectionObserver' in window)) { scena.classList.add('in-vista'); return; }
+        new IntersectionObserver((voci) => {
+          for (const v of voci) scena.classList.toggle('in-vista', v.isIntersecting);
+        }).observe(scena);
+      });
+
+      // Indice della pagina: segna la sezione che si sta leggendo.
+      const vociIndice = Array.from(document.querySelectorAll<HTMLAnchorElement>('.indice-colonna a'));
+      if (vociIndice.length && 'IntersectionObserver' in window) {
+        const segna = new IntersectionObserver((voci) => {
+          for (const v of voci) {
+            if (!v.isIntersecting) continue;
+            for (const a of vociIndice) {
+              if (decodeURIComponent(a.hash.slice(1)) === v.target.id) a.setAttribute('aria-current', 'true');
+              else a.removeAttribute('aria-current');
+            }
+          }
+        }, { rootMargin: '-90px 0px -70% 0px' });
+        for (const a of vociIndice) {
+          const bersaglio = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+          if (bersaglio) segna.observe(bersaglio);
+        }
       }
+
+      // Comando del piede e pulsante della home: la scelta della persona vince su quella del sistema.
+      const comando = document.getElementById('ferma-movimenti');
+      const avvia = document.querySelector<HTMLButtonElement>('[data-avvia-movimenti]');
+      const scrivi = () => {
+        const attivi = radice.classList.contains('muovi');
+        if (comando) comando.textContent = attivi ? 'Ferma i movimenti' : 'Attiva i movimenti';
+        if (avvia) avvia.hidden = attivi;
+      };
+      const imposta = (attivi: boolean) => {
+        radice.classList.toggle('muovi', attivi);
+        try { localStorage.setItem('cmu_movimento', attivi ? 'attivo' : 'fermo'); } catch { /* vale per questa pagina */ }
+        scrivi();
+      };
+      scrivi();
+      comando?.addEventListener('click', () => imposta(!radice.classList.contains('muovi')));
+      avvia?.addEventListener('click', () => { radice.classList.remove('arrivata'); imposta(true); });
     </script>
   </body>
 </html>

@@ -1,0 +1,32 @@
+---
+/**
+ * «In questa pagina»: colonna fissa a destra su computer, riquadro apribile su telefono e tablet.
+ * Prende i titoli di secondo livello dal contenuto e aggiunge le domande frequenti, se ci sono.
+ */
+interface Props {
+  titoli: { depth: number; slug: string; text: string }[];
+  faq?: boolean;
+  forma: 'colonna' | 'riquadro';
+}
+const { titoli, faq = false, forma } = Astro.props;
+const voci = titoli.filter((t) => t.depth === 2).map((t) => ({ href: `#${t.slug}`, testo: t.text }));
+if (faq && !voci.some((v) => v.testo.startsWith('Domande frequenti'))) voci.push({ href: '#domande-frequenti', testo: 'Domande frequenti' });
+---
+
+{voci.length > 2 && (forma === 'colonna' ? (
+  <aside class="indice-colonna">
+    <nav aria-label="In questa pagina">
+      <p class="indice-titolo">In questa pagina</p>
+      <ul>{voci.map((v) => <li><a href={v.href}>{v.testo}</a></li>)}</ul>
+      <slot />
+    </nav>
+  </aside>
+) : (
+  <details class="indice-riquadro group">
+    <summary>
+      <span>In questa pagina</span>
+      <span class="segno-piu" aria-hidden="true">+</span>
+    </summary>
+    <ul>{voci.map((v) => <li><a href={v.href}>{v.testo}</a></li>)}</ul>
+  </details>
+))}

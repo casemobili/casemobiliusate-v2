@@ -1,6 +1,7 @@
 ---
 // Link interni fra guide dello stesso tema: ogni pagina linka le quattro successive
 // in ordine alfabetico (a giro), così nessuna guida resta con un solo link in entrata.
+// Le regioni linkano quelle vicine, che servono davvero a chi sta scegliendo dove andare.
 import { getCollection } from 'astro:content';
 
 interface Props { path: string }
@@ -12,7 +13,31 @@ const tutte = (await getCollection('articoli', ({ data }) => !data.noindex && !!
 const gruppo = (h: string) => (h.includes('/regioni/') ? 'regioni' : h.split('/')[1]);
 const stesse = tutte.filter((a) => gruppo(a.href) === gruppo(path));
 const i = stesse.findIndex((a) => a.href === path);
-const scelte = i < 0 ? [] : Array.from({ length: Math.min(4, stesse.length - 1) }, (_, k) => stesse[(i + k + 1) % stesse.length]);
+const vicine: Record<string, string> = {
+  'abruzzo': 'marche lazio molise umbria',
+  'basilicata': 'puglia calabria campania molise',
+  'calabria': 'basilicata sicilia campania puglia',
+  'campania': 'lazio molise basilicata puglia',
+  'emilia-romagna': 'veneto lombardia toscana marche',
+  'friuli-venezia-giulia': 'veneto trentino-alto-adige emilia-romagna lombardia',
+  'lazio': 'toscana umbria abruzzo campania',
+  'liguria': 'piemonte toscana emilia-romagna sardegna',
+  'lombardia': 'veneto piemonte trentino-alto-adige emilia-romagna',
+  'marche': 'emilia-romagna umbria abruzzo toscana',
+  'molise': 'abruzzo campania puglia lazio',
+  'piemonte': 'lombardia liguria valle-aosta emilia-romagna',
+  'puglia': 'basilicata molise campania calabria',
+  'sardegna': 'sicilia toscana lazio liguria',
+  'sicilia': 'calabria sardegna basilicata campania',
+  'toscana': 'liguria emilia-romagna umbria lazio',
+  'trentino-alto-adige': 'veneto lombardia friuli-venezia-giulia valle-aosta',
+  'umbria': 'toscana marche lazio abruzzo',
+  'valle-aosta': 'piemonte lombardia liguria trentino-alto-adige',
+  'veneto': 'friuli-venezia-giulia trentino-alto-adige lombardia emilia-romagna',
+};
+const accanto = gruppo(path) === 'regioni' ? (vicine[path.split('/').pop() ?? ''] ?? '').split(' ') : [];
+const perVicinanza = accanto.map((r) => tutte.find((t) => t.href === `/normativa/regioni/${r}`)).filter((t) => t !== undefined);
+const scelte = perVicinanza.length ? perVicinanza : i < 0 ? [] : Array.from({ length: Math.min(4, stesse.length - 1) }, (_, k) => stesse[(i + k + 1) % stesse.length]);
 ---
 {scelte.length > 0 && (
   <nav aria-label="Leggi anche" class="mt-12">

@@ -5,20 +5,20 @@
 
 <div class="rounded-2xl p-6 md:p-8 my-12 border" id="calc-prezzi" style="background-color:var(--color-forest-50);border-color:var(--color-forest-200)">
   <div class="flex items-center gap-3 mb-2">
-    <div class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl" style="background-color:var(--color-forest-700);color:white">€</div>
+    <div class="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center font-bold text-xl" style="background-color:var(--color-forest-700);color:white">€</div>
     <h2 class="text-2xl m-0" style="font-family:var(--font-display);color:var(--color-forest-800)">Calcolatore prezzo casa mobile usata</h2>
   </div>
-  <p class="text-sm mb-6" style="color:var(--color-ink-700)">
+  <p class="text-sm mb-6 max-w-2xl" style="color:var(--color-ink-700)">
     Stima la fascia di prezzo realistica in base a marca, anno, dimensione e condizioni. Calcolo basato su benchmark di mercato 2026.
   </p>
 
   <form id="calc-form" class="grid md:grid-cols-2 gap-4">
     <label class="block">
       <span class="text-sm font-medium block mb-1">Marca</span>
-      <select name="brand" class="w-full px-3 py-2 rounded-md border" style="border-color:var(--color-linen-300);background-color:white">
+      <select name="brand" class="w-full min-h-12 px-3 py-2 rounded-md border" style="border-color:var(--color-linen-300);background-color:white">
         <option value="3.5">Atlas</option>
         <option value="3.8">Willerby</option>
-        <option value="3.0">Shelbox (out of production)</option>
+        <option value="3.0">Shelbox (non più prodotta)</option>
         <option value="3.6">IRM</option>
         <option value="3.7">O'Hara</option>
         <option value="3.4">Burstner</option>
@@ -31,7 +31,7 @@
 
     <label class="block">
       <span class="text-sm font-medium block mb-1">Anno di costruzione</span>
-      <select name="year" class="w-full px-3 py-2 rounded-md border" style="border-color:var(--color-linen-300);background-color:white">
+      <select name="year" class="w-full min-h-12 px-3 py-2 rounded-md border" style="border-color:var(--color-linen-300);background-color:white">
         <option value="1.4">2023-2025 (semi-nuova)</option>
         <option value="1.2" selected>2018-2022</option>
         <option value="1.0">2013-2017</option>
@@ -42,7 +42,7 @@
 
     <label class="block">
       <span class="text-sm font-medium block mb-1">Dimensione</span>
-      <select name="size" class="w-full px-3 py-2 rounded-md border" style="border-color:var(--color-linen-300);background-color:white">
+      <select name="size" class="w-full min-h-12 px-3 py-2 rounded-md border" style="border-color:var(--color-linen-300);background-color:white">
         <option value="0.6">Compact (6×3 m, ~18 m²)</option>
         <option value="0.85">Standard (7×3 m, ~21 m²)</option>
         <option value="1.0" selected>Family (8×4 m, ~32 m²)</option>
@@ -53,7 +53,7 @@
 
     <label class="block">
       <span class="text-sm font-medium block mb-1">Condizioni</span>
-      <select name="cond" class="w-full px-3 py-2 rounded-md border" style="border-color:var(--color-linen-300);background-color:white">
+      <select name="cond" class="w-full min-h-12 px-3 py-2 rounded-md border" style="border-color:var(--color-linen-300);background-color:white">
         <option value="1.3">Pari al nuovo (manutenzione campeggio)</option>
         <option value="1.0" selected>Buone (uso normale)</option>
         <option value="0.75">Usurate (necessita ritocchi)</option>
@@ -61,33 +61,33 @@
       </select>
     </label>
 
-    <label class="block md:col-span-2">
-      <span class="text-sm font-medium block mb-1">Accessori inclusi (seleziona quelli presenti)</span>
+    <fieldset class="md:col-span-2 border-0 p-0 m-0">
+      <legend class="text-sm font-medium block mb-1 p-0">Accessori inclusi (seleziona quelli presenti)</legend>
       <div class="flex flex-wrap gap-3 mt-2 text-sm">
-        <label class="inline-flex items-center gap-2 cursor-pointer">
+        <label class="inline-flex items-center gap-2 min-h-11 cursor-pointer">
           <input type="checkbox" name="acc" value="0.10" /><span>Veranda</span>
         </label>
-        <label class="inline-flex items-center gap-2 cursor-pointer">
+        <label class="inline-flex items-center gap-2 min-h-11 cursor-pointer">
           <input type="checkbox" name="acc" value="0.06" /><span>Aria condizionata</span>
         </label>
-        <label class="inline-flex items-center gap-2 cursor-pointer">
+        <label class="inline-flex items-center gap-2 min-h-11 cursor-pointer">
           <input type="checkbox" name="acc" value="0.05" /><span>Casetta/ripostiglio</span>
         </label>
-        <label class="inline-flex items-center gap-2 cursor-pointer">
+        <label class="inline-flex items-center gap-2 min-h-11 cursor-pointer">
           <input type="checkbox" name="acc" value="0.04" /><span>Mobili inclusi</span>
         </label>
-        <label class="inline-flex items-center gap-2 cursor-pointer">
+        <label class="inline-flex items-center gap-2 min-h-11 cursor-pointer">
           <input type="checkbox" name="acc" value="0.03" /><span>Targata</span>
         </label>
       </div>
-    </label>
+    </fieldset>
 
     <div class="md:col-span-2 mt-2">
       <button type="submit" class="btn-primary w-full sm:w-auto">Calcola fascia prezzo</button>
     </div>
   </form>
 
-  <div id="calc-result" class="mt-8 hidden">
+  <div id="calc-result" class="mt-8 hidden" aria-live="polite">
     <div class="rounded-lg p-6 border-2" style="background-color:white;border-color:var(--color-forest-500)">
       <div class="text-xs uppercase tracking-wider font-semibold mb-2" style="color:var(--color-forest-700)">Stima di mercato 2026</div>
       <div class="text-3xl md:text-4xl font-bold mb-3" id="calc-range" style="color:var(--color-forest-800);font-family:var(--font-display)"></div>
@@ -124,7 +124,7 @@
       const high = Math.round(withAcc * 1.15 / 100) * 100;
       const center = Math.round(withAcc / 100) * 100;
 
-      range.textContent = `€ ${low.toLocaleString('it-IT')} – € ${high.toLocaleString('it-IT')}`;
+      range.innerHTML = `<span class="whitespace-nowrap">€ ${low.toLocaleString('it-IT')}</span> – <span class="whitespace-nowrap">€ ${high.toLocaleString('it-IT')}</span>`;
 
       let msg = `Valore centrale stimato: <strong>€ ${center.toLocaleString('it-IT')}</strong>. `;
       if (cond <= 0.6) msg += 'Prezzo nella parte bassa: ricorda di aggiungere il budget per ristrutturazione (1.500–6.000 € tipici). ';

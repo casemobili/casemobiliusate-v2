@@ -2,6 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaWebPage from '~/components/SchemaWebPage.astro';
+import Indice from '~/components/Indice.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
@@ -26,8 +27,9 @@ const toc = [
   { id: 'agriturismo', label: 'In agriturismo' },
   { id: 'lago-mare-montagna', label: 'Lago, mare, montagna: dove conviene' },
   { id: 'tutto-anno', label: 'Campeggi aperti tutto l\'anno (i 200 in Italia)' },
-  { id: 'faq', label: 'Domande frequenti' },
+  { id: 'domande-frequenti', label: 'Domande frequenti' },
 ];
+const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 
 const faq = [
   { q: 'Dove è davvero legale mettere una casa mobile in Italia?', a: 'In ordine di chiarezza giuridica: <strong>1) Campeggi e villaggi turistici</strong> aperti, fuori dalla nuova costruzione alle condizioni dell\'art. 3 del DPR 380/2001, è la via maestra; <strong>2) Terreno privato edificabile</strong> con permesso di costruire se installazione permanente; <strong>3) Terreno agricolo</strong> solo per uso temporaneo o per IAP con esigenze produttive (no abitazione stabile); <strong>4) Agriturismi</strong> con autorizzazioni specifiche del Comune. Casi grigi: terreni vincolati, zone sismiche, aree protette.' },
@@ -44,40 +46,29 @@ const faq = [
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Dove Mettere & Campeggi', url: '/dove-mettere' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Dove Mettere & Campeggi</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         "Mi sono comprato un campetto in Toscana, ci metto la casa mobile". Frase tipica che porta a ordinanza di rimozione e multa fino a 50.000 €. Le 4 opzioni davvero legali (campeggio, terreno edificabile, agriturismo autorizzato, IAP), i 4 casi che sono abusivismo edilizio, costi piazzola 2026 zona per zona e mappa interattiva dei ~200 campeggi italiani aperti tutto l'anno.
       </p>
-      <div class="flex items-center gap-4 mt-6 text-sm" style="color:var(--color-ink-500)">
+      <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
-        <span>·</span>
-        <span>Aggiornato il 29 aprile 2026</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
+        <span>Aggiornato il 30 dicembre 2026</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>12 min di lettura</span>
       </div>
     </header>
 
-    <div class="grid lg:grid-cols-12 gap-12 mt-12">
-      <aside class="lg:col-span-3 hidden lg:block">
-        <div class="sticky top-20">
-          <div class="eyebrow mb-3">Indice</div>
-          <ul class="space-y-2 text-sm" style="list-style:none;padding:0">
-            {toc.map((t) => (
-              <li><a href={`#${t.id}`} class="no-underline hover:underline" style="color:var(--color-ink-700)">{t.label}</a></li>
-            ))}
-          </ul>
-          <div class="mt-8">
-            <FbCommunityWidget variant="sidebar" />
-          </div>
-        </div>
-      </aside>
-
-      <div class="lg:col-span-9 prose-article" style="margin:0">
+      <div class="prose-article mt-8">
         <Tldr>
           <p class="m-0">In <strong>campeggio o villaggio turistico</strong>: nessun titolo edilizio alle condizioni dell'art. 3 del DPR 380/2001, è la via maestra. Su <strong>terreno privato edificabile</strong>: permesso di costruire se permanente. Su <strong>terreno agricolo</strong>: solo uso temporaneo, mai abitazione stabile. <strong>~200 campeggi italiani</strong> aperti tutto l'anno (Garda, Toscana, Liguria, Sardegna, Veneto litorale i cluster principali). Costo piazzola annuale: <strong>2.000–6.000 €</strong>.</p>
         </Tldr>
+
+        <Indice titoli={vociIndice} forma="riquadro" />
 
         <h2 id="campeggio">In campeggio (la via maestra)</h2>
         <p>Il <strong>campeggio</strong> è la sede naturale di una casa mobile. Per ottime ragioni:</p>
@@ -147,6 +138,10 @@ const faq = [
         <FaqAccordion items={faq} title="Domande frequenti su dove mettere una casa mobile" />
       </div>
     </div>
+    <Indice titoli={vociIndice} forma="colonna">
+      <div class="mt-8"><FbCommunityWidget variant="sidebar" /></div>
+    </Indice>
+    </div>
 
     <section class="mt-24">
       <div class="flex items-end justify-between mb-8 flex-wrap gap-4">
@@ -158,5 +153,5 @@ const faq = [
     </section>
   </article>
 
-  <SchemaArticle title={title} description={description} datePublished="2026-04-29" dateModified="2026-04-29" url={fullUrl} />
+  <SchemaArticle title={title} description={description} datePublished="2026-04-29" dateModified="2026-12-30" url={fullUrl} />
 </BaseLayout>

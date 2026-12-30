@@ -2,6 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaWebPage from '~/components/SchemaWebPage.astro';
+import Indice from '~/components/Indice.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
@@ -24,8 +25,9 @@ const toc = [
   { id: 'omologazione', label: 'Omologazione e targa: quando servono' },
   { id: 'normative-regionali', label: 'Normative regionali (overview)' },
   { id: 'sentenze', label: 'Sentenze chiave del Consiglio di Stato' },
-  { id: 'faq', label: 'Domande frequenti' },
+  { id: 'domande-frequenti', label: 'Domande frequenti' },
 ];
+const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 
 const faq = [
   { q: 'Serve un permesso per mettere una casa mobile in campeggio?', a: 'In genere no. L\'<strong>art. 3, comma 1, lettera e.5) del DPR 380/2001</strong> esclude dalla nuova costruzione le unità abitative mobili con meccanismi di rotazione in funzione, collocate in strutture ricettive all\'aperto già autorizzate, senza collegamento permanente al terreno e nel rispetto delle norme regionali.' },
@@ -50,37 +52,24 @@ const correlati = [
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Normativa', url: '/normativa' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Normativa</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Ordine di rimozione, arresto fino a due anni, ammenda da 5.164 a 51.645 euro: è il quadro dell'art. 44 del DPR 380/2001 per chi costruisce senza permesso. Il problema: <em>dove si può</em> non è scritto in un punto solo. È diviso tra Testo Unico Edilizia, DPR 73/2026, leggi regionali e sentenze. Questa guida le mette in fila.
       </p>
-      <div class="flex items-center gap-4 mt-6 text-sm" style="color:var(--color-ink-500)">
+      <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
-        <span>·</span>
-        <span>Aggiornato il 19 maggio 2026</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
+        <span>Aggiornato il 28 dicembre 2026</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>15 min di lettura</span>
       </div>
     </header>
 
-    <div class="grid lg:grid-cols-12 gap-12 mt-12">
-      <aside class="lg:col-span-3 hidden lg:block">
-        <div class="sticky top-20">
-          <div class="text-xs uppercase tracking-wider font-semibold mb-3" style="color:var(--color-brass-700)">Indice</div>
-          <ul class="space-y-2 text-sm">
-            {toc.map((t) => (
-              <li><a href={`#${t.id}`} class="no-underline hover:underline" style="color:var(--color-ink-700)">{t.label}</a></li>
-            ))}
-          </ul>
-          <div class="mt-8">
-            <FbCommunityWidget variant="sidebar" />
-          </div>
-        </div>
-      </aside>
-
-      <div class="lg:col-span-9 prose-article" style="margin:0">
+      <div class="prose-article mt-8">
         <Tldr>
           <p class="m-0"><strong>Le 5 cose da sapere subito</strong></p>
           <ol class="my-2">
@@ -91,6 +80,8 @@ const correlati = [
             <li>Conta l'<strong>uso reale, non i materiali</strong>: lo dice il Consiglio di Stato.</li>
           </ol>
         </Tldr>
+
+        <Indice titoli={vociIndice} forma="riquadro" />
 
         <h2 id="cosa-dice-la-legge">Cosa dice la legge nel 2026</h2>
         <p>Tre sono i riferimenti che devi conoscere. Il <a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-05-29;69">Salva Casa (DL 69/2024)</a> non è fra questi: non nomina case mobili né campeggi.</p>
@@ -180,11 +171,15 @@ const correlati = [
         <FaqAccordion items={faq} title="Domande frequenti sulla normativa" />
       </div>
     </div>
+    <Indice titoli={vociIndice} forma="colonna">
+      <div class="mt-8"><FbCommunityWidget variant="sidebar" /></div>
+    </Indice>
+    </div>
 
     <section class="mt-24">
       <div class="flex items-end justify-between mb-8 flex-wrap gap-4">
         <h2 style="margin-top:0">Approfondimenti del cluster Normativa</h2>
-        <a href="/normativa" class="text-sm font-medium no-underline hover:underline" style="color:var(--color-forest-700)">Vedi tutte →</a>
+        <a href="/articoli" class="tocco text-sm font-medium no-underline hover:underline" style="color:var(--color-forest-700)">Vedi tutte →</a>
       </div>
       <div class="grid md:grid-cols-3 gap-6">
         {correlati.map((a) => <ArticleCard {...a} />)}
@@ -196,7 +191,7 @@ const correlati = [
     title={title}
     description={description}
     datePublished="2026-04-29"
-    dateModified="2026-04-29"
+    dateModified="2026-12-28"
     url={fullUrl}
   />
 </BaseLayout>

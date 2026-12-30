@@ -15,27 +15,27 @@ const year = new Date().getFullYear();
           Nessuna vendita, nessuna affiliazione con dealer.
         </p>
         <div class="mt-6 flex gap-3">
-          <a href={SITE.social.facebookGroup} target="_blank" rel="noopener" class="text-sm underline" style="color:#c4d2c4">Gruppo Facebook</a>
-          <a href={SITE.social.instagram} target="_blank" rel="noopener" class="text-sm underline" style="color:#c4d2c4">Instagram</a>
+          <a href={SITE.social.facebookGroup} target="_blank" rel="noopener" class="tocco text-sm underline" style="color:#c4d2c4">Gruppo Facebook</a>
+          <a href={SITE.social.instagram} target="_blank" rel="noopener" class="tocco text-sm underline" style="color:#c4d2c4">Instagram</a>
         </div>
       </div>
 
       <div>
         <h3 class="text-sm font-semibold uppercase tracking-wider mb-4" style="color:white;font-family:var(--font-sans)">Esplora</h3>
-        <ul class="space-y-2 text-sm">
-          <li><a href="/" class="no-underline hover:underline font-semibold" style="color:#e8eee8">Case mobili usate: la guida</a></li>
-          <li><a href="/articoli" class="no-underline hover:underline font-semibold" style="color:#e8eee8">Tutte le guide</a></li>
+        <ul class="lista-piede text-sm">
+          <li><a href="/" class="tocco no-underline hover:underline font-semibold" style="color:#e8eee8">Case mobili usate: la guida</a></li>
+          <li><a href="/articoli" class="tocco no-underline hover:underline font-semibold" style="color:#e8eee8">Tutte le guide</a></li>
           {PILLARS.slice(0, 4).map((p) => (
-            <li><a href={`/${p.slug}`} class="no-underline hover:underline" style="color:#c4d2c4">{p.title}</a></li>
+            <li><a href={`/${p.slug}`} class="tocco no-underline hover:underline" style="color:#c4d2c4">{p.title}</a></li>
           ))}
         </ul>
       </div>
 
       <div>
         <h3 class="text-sm font-semibold uppercase tracking-wider mb-4" style="color:white;font-family:var(--font-sans)">Approfondisci</h3>
-        <ul class="space-y-2 text-sm">
+        <ul class="lista-piede text-sm">
           {PILLARS.slice(4).map((p) => (
-            <li><a href={`/${p.slug}`} class="no-underline hover:underline" style="color:#c4d2c4">{p.title}</a></li>
+            <li><a href={`/${p.slug}`} class="tocco no-underline hover:underline" style="color:#c4d2c4">{p.title}</a></li>
           ))}
         </ul>
       </div>
@@ -45,14 +45,14 @@ const year = new Date().getFullYear();
       <div>
         © {year} CaseMobiliUsate.com, una pubblicazione CMU Edizioni
         <div class="mt-1 text-xs">
-          <a href="/chi-siamo" class="no-underline hover:underline" style="color:#a8b8a8">Chi siamo</a> ·
-          <a href="/contatti" class="no-underline hover:underline" style="color:#a8b8a8">Contatti</a> ·
-          <a href="/privacy" class="no-underline hover:underline" style="color:#a8b8a8">Privacy</a> ·
-          <a href="/cookie-policy" class="no-underline hover:underline" style="color:#a8b8a8">Cookie</a> ·
-          <a href="/affiliate-disclaimer" class="no-underline hover:underline" style="color:#a8b8a8">Affiliate disclaimer</a> ·
-          <button type="button" onclick="window.cmuConsent && window.cmuConsent.show()" class="no-underline hover:underline" style="color:#a8b8a8;background:none;border:none;padding:0;font:inherit;cursor:pointer;text-decoration:underline">Gestisci cookie</button> ·
-          <a href="/admin/" class="no-underline hover:underline" style="color:#a8b8a8">Area riservata</a>
-          <span class="solo-con-movimento"> · <button type="button" id="ferma-movimenti" aria-pressed="false" style="color:#a8b8a8;background:none;border:none;padding:0;font:inherit;cursor:pointer;text-decoration:underline">Ferma i movimenti</button></span>
+          <a href="/chi-siamo" class="tocco no-underline hover:underline" style="color:#a8b8a8">Chi siamo</a> ·
+          <a href="/contatti" class="tocco no-underline hover:underline" style="color:#a8b8a8">Contatti</a> ·
+          <a href="/privacy" class="tocco no-underline hover:underline" style="color:#a8b8a8">Privacy</a> ·
+          <a href="/cookie-policy" class="tocco no-underline hover:underline" style="color:#a8b8a8">Cookie</a> ·
+          <a href="/affiliate-disclaimer" class="tocco no-underline hover:underline" style="color:#a8b8a8">Affiliate disclaimer</a> ·
+          <button type="button" onclick="window.cmuConsent && window.cmuConsent.show()" class="tocco no-underline hover:underline" style="color:#a8b8a8;background:none;border:none;padding:0;font:inherit;cursor:pointer;text-decoration:underline">Gestisci cookie</button> ·
+          <a href="/admin/" class="tocco no-underline hover:underline" style="color:#a8b8a8">Area riservata</a>
+          <span> · <button type="button" id="ferma-movimenti" class="tocco" aria-pressed="false" style="color:#a8b8a8;background:none;border:none;padding:0;font:inherit;cursor:pointer;text-decoration:underline">Ferma i movimenti</button></span>
         </div>
       </div>
       <div class="text-xs italic" style="color:#a8b8a8">

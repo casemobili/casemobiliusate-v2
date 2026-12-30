@@ -2,6 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaWebPage from '~/components/SchemaWebPage.astro';
+import Indice from '~/components/Indice.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
@@ -20,8 +21,9 @@ const toc = [
   { id: 'preparazione', label: 'Cosa fare prima del trasporto' },
   { id: 'ditte', label: 'Ditte specializzate (cosa cercare)' },
   { id: 'errori', label: 'Gli errori che rovinano il trasporto' },
-  { id: 'faq', label: 'Domande frequenti' },
+  { id: 'domande-frequenti', label: 'Domande frequenti' },
 ];
+const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 
 const faq = [
   { q: 'Quanto costa trasportare una casa mobile in Italia nel 2026?', a: 'Range tipici: <strong>1.000–1.500 €</strong> per percorsi corti regionali (entro 200 km) con casa mobile sotto i 2,55 m di larghezza; <strong>1.500–2.500 €</strong> per percorsi medi (200-600 km); <strong>2.500–4.500 €</strong> per percorsi lunghi (600+ km) o trasporto eccezionale. La Sicilia/Sardegna richiede traghetto e si aggiungono 800-1.500 € extra. Sono stime: ogni preventivo dipende da percorso specifico, accessibilità del campeggio di partenza/arrivo, peso e larghezza.' },
@@ -46,37 +48,24 @@ const correlati = [
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Trasporto & Installazione', url: '/trasporto' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Trasporto & Installazione</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Compri la casa mobile a 12.000 €, scopri al rogito che il trasporto da Calabria al Garda costa 4.500 €. Il "totale" salta del 38%. Trasporto eccezionale, scorta tecnica obbligatoria oltre i 3 metri, permessi che richiedono 7-15 giorni di iter: ecco i numeri reali e cosa controllare prima di firmare il pre-contratto.
       </p>
-      <div class="flex items-center gap-4 mt-6 text-sm" style="color:var(--color-ink-500)">
+      <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>Aggiornato il 29 aprile 2026</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>13 min di lettura</span>
       </div>
     </header>
 
-    <div class="grid lg:grid-cols-12 gap-12 mt-12">
-      <aside class="lg:col-span-3 hidden lg:block">
-        <div class="sticky top-20">
-          <div class="eyebrow mb-3">Indice</div>
-          <ul class="space-y-2 text-sm" style="list-style:none;padding:0">
-            {toc.map((t) => (
-              <li><a href={`#${t.id}`} class="no-underline hover:underline" style="color:var(--color-ink-700)">{t.label}</a></li>
-            ))}
-          </ul>
-          <div class="mt-8">
-            <FbCommunityWidget variant="sidebar" />
-          </div>
-        </div>
-      </aside>
-
-      <div class="lg:col-span-9 prose-article" style="margin:0">
+      <div class="prose-article mt-8">
         <Tldr>
           <p class="m-0"><strong>I 5 numeri chiave</strong></p>
           <ol class="my-2">
@@ -87,6 +76,8 @@ const correlati = [
             <li>"Chiavi in mano" porta-a-porta: <strong>3.500–6.000 €</strong> tutto incluso (smontaggio + trasporto + rimontaggio)</li>
           </ol>
         </Tldr>
+
+        <Indice titoli={vociIndice} forma="riquadro" />
 
         <h2 id="costi">Costi reali per distanza nel 2026</h2>
         <p>Tabella aggregata da preventivi reali raccolti tra gennaio e aprile 2026 da 8 ditte specializzate operanti in Italia, per case mobili 8×4 m peso 4-5 t (formato standard più diffuso):</p>
@@ -181,6 +172,10 @@ const correlati = [
 
         <FaqAccordion items={faq} title="Domande frequenti sul trasporto casa mobile" />
       </div>
+    </div>
+    <Indice titoli={vociIndice} forma="colonna">
+      <div class="mt-8"><FbCommunityWidget variant="sidebar" /></div>
+    </Indice>
     </div>
 
     <section class="mt-24">

@@ -64,9 +64,9 @@
     text-rendering: optimizeLegibility;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
-  }
+  /* I titoli raggiunti da un link non finiscono sotto la testata */
+  html { scroll-padding-top: 6rem; }
+  html.muovi { scroll-behavior: smooth; }
 
   body {
     @apply text-base;
@@ -268,18 +268,17 @@
 
 /*
  * Movimento. Tre regole, decise il 30 dicembre 2026:
- * 1. un'entrata sola, lenta, uguale ovunque (classi entra-attesa ed entra-ora, messe dallo script di BaseLayout);
- * 2. pochi movimenti che continuano piano: foto e luce dell'apertura, segnale di aggiornamento, freccia del pulsante, insegna dei pilastri;
- * 3. tutto spento con il movimento ridotto di sistema e con il comando del piede (html.fermo).
+ * 1. un'entrata sola, breve e uguale ovunque (classi entra-attesa ed entra-ora, messe dallo script di BaseLayout);
+ * 2. una sola protagonista, la casetta del marchio, e nessun movimento senza fine: arriva su ruote (Scena.astro), percorre la riga sotto il menu mentre si legge (.compagna), salta se la tocchi;
+ * 3. tutto dipende da html.muovi, messo in testa alla pagina: segue il sistema, ma la scelta fatta con il comando del piede vince sempre.
  * Si muovono solo transform e opacity: nessun salto di impaginazione, nessun peso sui Core Web Vitals.
  */
 @layer components {
   /* Barra di lettura: segue lo scorrimento, quindi resta anche con il movimento ridotto */
   .lettura-barra {
-    position: fixed;
-    inset: 0 0 auto 0;
+    position: absolute;
+    inset: auto 0 -1px 0;
     height: 3px;
-    z-index: 50;
     pointer-events: none;
     transform: scaleX(0);
     transform-origin: 0 50%;
@@ -290,14 +289,6 @@
       animation: lettura-avanza linear both;
       animation-timeline: scroll(root block);
     }
-  }
-
-  /* Luce dell'apertura: ferma è un alone caldo, in movimento attraversa piano lo sfondo */
-  .luce {
-    position: absolute;
-    inset: -25% -15%;
-    pointer-events: none;
-    background: radial-gradient(closest-side at 32% 38%, rgba(212, 179, 101, 0.24), transparent 72%);
   }
 
   .foto-viva {
@@ -315,15 +306,6 @@
     border-radius: 9999px;
     background-color: var(--color-forest-600);
   }
-  .segnale::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-color: inherit;
-    opacity: 0;
-  }
-
   .freccia { display: inline-block; }
 
   .scheda-figura { overflow: hidden; }
@@ -334,80 +316,156 @@
     transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
   }
 
-  .solo-con-movimento { display: none; }
 }
 
 @keyframes lettura-avanza { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes entra { from { opacity: 0; transform: translate3d(0, 22px, 0); } to { opacity: 1; transform: none; } }
+@keyframes entra { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
 @keyframes apri { from { opacity: 0; transform: translate3d(0, -8px, 0); } to { opacity: 1; transform: none; } }
-@keyframes foto-respira { from { transform: scale(1); } to { transform: scale(1.07) translate3d(0, -1.2%, 0); } }
-@keyframes luce-passa { from { transform: translate3d(-9%, -5%, 0); } to { transform: translate3d(16%, 9%, 0); } }
-@keyframes segnale-onda { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
-@keyframes freccia-invita { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
-@keyframes insegna-respira { from { transform: scale(1); } to { transform: scale(1.06); } }
-@keyframes polvere-deriva { from { transform: translateX(-10px); } to { transform: translateX(16px); } }
 @keyframes testata-ombra { to { box-shadow: 0 12px 30px -20px rgba(20, 26, 17, 0.5); } }
+
+@keyframes arriva { from { transform: translate3d(-78vw, 0, 0); } to { transform: none; } }
+@keyframes gira { from { transform: rotate(-2160deg); } to { transform: rotate(0deg); } }
+@keyframes frena { 0%, 100% { transform: none; } 22% { transform: rotate(3.4deg) translateY(1px); } 48% { transform: rotate(-2deg); } 72% { transform: rotate(0.9deg); } }
+@keyframes riparte { 0% { transform: none; } 14% { transform: translate3d(-5px, 0, 0); } 100% { transform: translate3d(82vw, 0, 0); } }
+@keyframes accendi { 0%, 100% { fill: var(--color-brass-400); } 20%, 60% { fill: #ffe9a8; } 40% { fill: var(--color-brass-500); } }
+@keyframes fuma { 0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.35); } 22% { opacity: 0.75; } 100% { opacity: 0; transform: translate3d(20px, -44px, 0) scale(1.9); } }
+@keyframes salta { 0%, 100% { transform: none; } 14% { transform: scale(1.1, 0.84); } 42% { transform: translateY(-30px) rotate(-9deg) scale(0.96, 1.06); } 72% { transform: scale(1.08, 0.9); } 86% { transform: translateY(-5px); } }
+@keyframes viaggia { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(100cqw - 22px), 0, 0); } }
+@keyframes compare { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gira-lettura { from { transform: rotate(0deg); } to { transform: rotate(3600deg); } }
+
+@layer components {
+  /* Scena: il disegno fermo è già completo */
+  .scena { position: relative; overflow: clip; height: 5rem; background: var(--color-linen-50); }
+  @media (min-width: 768px) { .scena { height: 8.5rem; } }
+  .colline { position: absolute; inset: auto 0 0 0; width: 100%; height: 72%; }
+  .collina-vicina { fill: var(--color-forest-100); }
+  .strada { position: absolute; inset: auto 0 0 0; height: 0.5rem; background: var(--color-linen-100); border-top: 2px solid var(--color-brass-400); }
+  .cartello { position: absolute; bottom: 0.4rem; right: 8%; width: 2.4rem; height: auto; transform-origin: 50% 100%; }
+  .veicolo { position: absolute; bottom: 0.4rem; left: 54%; display: flex; align-items: flex-end; }
+  .casetta { display: block; width: 3.4rem; height: auto; margin-bottom: -1px; transform-origin: 50% 100%; cursor: pointer; }
+  .auto { display: block; width: 3.75rem; height: auto; margin-left: -0.2rem; }
+  .finestra { fill: var(--color-brass-300); }
+  .ruota { transform-box: fill-box; transform-origin: center; }
+  .fumo { position: absolute; bottom: calc(100% - 0.4rem); left: 2.35rem; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--color-linen-300); opacity: 0; }
+  @media (min-width: 768px) {
+    .cartello { width: 3rem; right: 14%; }
+    .veicolo { left: 58%; }
+    .casetta { width: 5.25rem; }
+    .auto { width: 5.8rem; }
+    .fumo { left: 3.65rem; width: 0.7rem; height: 0.7rem; }
+  }
+  .avvia-scena { position: absolute; z-index: 2; bottom: 0.75rem; left: 1rem; min-height: 2.75rem; color: var(--color-forest-700); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .avvia-scena[hidden] { display: none; }
+  .menu-telefono { max-height: calc(100dvh - 4rem); overflow-y: auto; }
+  .prima-colonna { margin: 0; }
+  .prima-colonna :is(th, td):first-child { hyphens: manual; min-width: 8rem; }
+  .prose-article > :is(ul, ol) { font-size: 1.125rem; line-height: 1.65; }
+
+  /* La casetta che accompagna la lettura, sulla riga sotto il menu: compare solo se i movimenti sono attivi */
+  .testata { container-type: inline-size; }
+  .compagna { position: absolute; left: 0; bottom: 1px; width: 22px; pointer-events: none; display: none; filter: drop-shadow(0 0 1.5px var(--color-paper)) drop-shadow(0 0 1.5px var(--color-paper)); }
+
+  .compagna svg { display: block; width: 100%; height: auto; }
+  .testata nav { position: relative; z-index: 1; }
+  .testata .btn-secondary { background-color: var(--color-paper); }
+
+  /* Articolo: titolo e testo sulla stessa linea, indice a destra */
+  .articolo-colonna { max-width: 48rem; margin-inline: auto; }
+  .articolo-colonna .prose-article { max-width: none; }
+  .indice-colonna { display: none; }
+  @media (min-width: 1100px) {
+    .articolo-griglia { display: grid; grid-template-columns: minmax(0, 48rem) 16rem; justify-content: space-between; gap: 3rem; }
+    .articolo-colonna { margin-inline: 0; min-width: 0; }
+    .indice-colonna { display: block; }
+    .indice-riquadro { display: none; }
+  }
+  .indice-colonna nav { position: sticky; top: 6.5rem; max-height: calc(100vh - 9rem); overflow-y: auto; border-left: 2px solid var(--color-linen-200); padding-left: 1.1rem; }
+  .indice-titolo { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-brass-600); margin: 0 0 0.6rem; }
+  .indice-colonna ul, .prose-article .indice-riquadro ul { list-style: none; margin: 0; padding: 0; }
+  .indice-colonna a { display: block; padding: 0.4rem 0; font-size: 0.875rem; line-height: 1.35; text-decoration: none; color: var(--color-ink-500); }
+  .indice-colonna a:hover, .indice-colonna a[aria-current] { color: var(--color-forest-800); }
+  .indice-colonna a[aria-current] { font-weight: 600; }
+  .indice-riquadro { margin: 0 0 2rem; border: 1px solid var(--color-linen-200); border-radius: 0.5rem; background: #fff; }
+  .indice-riquadro summary { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; padding: 0 1.25rem; font-weight: 600; cursor: pointer; list-style: none; color: var(--color-forest-800); }
+  .indice-riquadro summary::-webkit-details-marker { display: none; }
+  .prose-article .indice-riquadro ul { padding: 0 1.25rem 0.75rem; }
+  .prose-article .indice-riquadro li { margin: 0; }
+  .indice-riquadro a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; line-height: 1.3; }
+
+  .riga-dati { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; color: var(--color-ink-500); }
+  .riga-dati > span { white-space: nowrap; }
+  @media (max-width: 639px) { .riga-dati { flex-direction: column; align-items: flex-start; } .riga-dati .punto { display: none; } }
+
+  .segno-piu { flex-shrink: 0; font-size: 1.35rem; line-height: 1; color: var(--color-brass-600); transition: transform 0.3s; }
+  details[open] > summary > .segno-piu { transform: rotate(45deg); }
+
+  /* Bersagli comodi per il dito */
+  .tocco, .link-tocco a { display: inline-flex; align-items: center; min-height: 1.75rem; }
+  @media (max-width: 1023px) { .tocco, .link-tocco a { min-height: 2.75rem; } }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Passaggio da una pagina all'altra: dissolvenza, la testata resta al suo posto */
   @view-transition { navigation: auto; }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.55s;
-    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
-  }
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.45s; }
+
+html.muovi {
   .testata { view-transition-name: testata; }
 
   /* Entrata: lo script nasconde solo ciò che al caricamento sta sotto lo schermo */
   .entra-attesa { opacity: 0; }
   .entra-attesa.entra-ora {
-    animation: entra 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation: entra 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
     animation-delay: var(--entra-ritardo, 0ms);
   }
+  details[open] > :not(summary) { animation: apri 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+  #mobile-menu:not(.hidden) { animation: apri 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+  .segno-piu { transition: transform 0.6s cubic-bezier(0.34, 1.8, 0.5, 1); }
+  details[open] > summary > .segno-piu { transform: rotate(45deg); }
 
-  /* Riquadri apribili e menu del telefono */
-  details[open] > :not(summary) { animation: apri 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-  #mobile-menu:not(.hidden) { animation: apri 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-  details > summary > span:last-child { transition-duration: 0.5s; }
+  /* Scena: arrivo, frenata, luci, fumo */
+  .veicolo { animation: arriva 2.4s cubic-bezier(0.16, 0.7, 0.3, 1) both; }
+  .scena .ruota { animation: gira 2.4s cubic-bezier(0.16, 0.7, 0.3, 1) both; }
+  .casetta { animation: frena 0.8s 2s ease-out both; }
+  .casetta.salta { animation: salta 0.8s cubic-bezier(0.3, 0.7, 0.4, 1); }
+  .finestra { animation: accendi 0.7s 2.6s ease-out 1 both; fill: #ffe9a8; }
+  .fumo { animation: fuma 2.1s 2.4s ease-out 1; }
+  .fumo:nth-child(2) { animation-delay: 2.9s; }
+  .auto { animation: riparte 1.9s 3s cubic-bezier(0.5, 0, 0.8, 0.5) forwards; }
+  /* Già vista in questa visita: casetta parcheggiata, auto già andata */
+  &.arrivata .scena :is(.veicolo, .ruota, .casetta:not(.salta), .finestra, .fumo, .auto) { animation: none; }
+  &.arrivata .auto { visibility: hidden; }
+  /* Fuori dallo schermo la scena si mette in pausa e l'arrivo aspetta di essere visto */
+  .scena:not(.in-vista) *, .scena:not(.in-vista) { animation-play-state: paused; }
 
-  /* Movimenti che continuano */
-  .foto-viva img { animation: foto-respira 26s ease-in-out infinite alternate; transform-origin: 50% 62%; }
-  .luce { animation: luce-passa 34s ease-in-out infinite alternate; }
-  .segnale::after { animation: segnale-onda 3.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
-  .btn-primary .freccia { animation: freccia-invita 3s ease-in-out infinite; }
-  .insegna-viva { transform-box: fill-box; transform-origin: center; animation: insegna-respira 9s ease-in-out infinite alternate; }
-  .polvere-viva { animation: polvere-deriva 19s ease-in-out infinite alternate; }
-
-  /* Risposta al puntatore */
-  .scheda-figura > * { transition: transform 1.4s cubic-bezier(0.22, 0.61, 0.36, 1); }
-  .scheda-guida:hover .scheda-figura > * { transform: scale(1.06); }
-  .pillar-card .freccia, .scheda-guida .freccia { transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
-  .pillar-card:hover .freccia, .scheda-guida:hover .freccia { transform: translateX(5px); }
-
-  /* La testata prende un'ombra leggera appena si scorre */
+  /* La casetta avanza e gira le ruote con lo scorrimento */
   @supports (animation-timeline: scroll()) {
-    .testata {
-      animation: testata-ombra linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 140px;
-    }
+    @media (min-width: 640px) { .compagna { display: block; } }
+    .compagna { animation: viaggia linear both, compare linear both; animation-timeline: scroll(root block), scroll(root block); animation-range: normal, 0 180px; }
+    .compagna .ruota { animation: gira-lettura linear both; animation-timeline: scroll(root block); }
+    .testata { animation: testata-ombra linear both; animation-timeline: scroll(root block); animation-range: 0 140px; }
   }
 
-  .solo-con-movimento { display: inline; }
+  .btn-primary .freccia { transition: transform 0.4s ease-out; }
+  .btn-primary:hover .freccia { transform: translateX(5px); }
 
-  /* Comando «Ferma i movimenti» del piede */
-  html.fermo *:not(.lettura-barra),
-  html.fermo *:not(.lettura-barra)::before,
-  html.fermo *:not(.lettura-barra)::after {
-    animation: none !important;
+  /* Risposta al puntatore e al dito */
+  .btn-primary, .btn-secondary, .btn-accent { transition: transform 0.45s cubic-bezier(0.34, 1.8, 0.5, 1), background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+  .btn-primary:active, .btn-secondary:active, .btn-accent:active { transform: scale(0.95); }
+  .pillar-card, .scheda-guida { transition: transform 0.5s cubic-bezier(0.34, 1.6, 0.5, 1), box-shadow 0.4s; }
+  @media (hover: hover) {
+    .btn-primary:hover, .btn-secondary:hover, .btn-accent:hover { transform: translateY(-2px); }
+    .pillar-card:hover, .scheda-guida:hover { transform: translateY(-4px); }
+    .scheda-guida:hover .scheda-figura > * { transform: scale(1.06); }
+    .pillar-card:hover .freccia, .scheda-guida:hover .freccia { transform: translateX(7px); }
   }
-  html.fermo .entra-attesa { opacity: 1 !important; }
-  html.fermo::view-transition-group(*),
-  html.fermo::view-transition-old(*),
-  html.fermo::view-transition-new(*) { animation: none !important; }
+  .scheda-figura > *, .pillar-card .freccia, .scheda-guida .freccia { transition: transform 0.6s cubic-bezier(0.34, 1.6, 0.5, 1); }
 }
 
 @media print {
   .entra-attesa { opacity: 1 !important; }
-  .lettura-barra { display: none; }
+  .lettura-barra, .compagna, .scena, .indice-colonna, .indice-riquadro { display: none !important; }
 }

@@ -8,6 +8,7 @@ import LicenzaDati from '~/components/LicenzaDati.astro';
 import LeggiAnche from '~/components/LeggiAnche.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
+import Indice from '~/components/Indice.astro';
 import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 
 export async function getStaticPaths() {
@@ -26,7 +27,7 @@ export async function getStaticPaths() {
 }
 
 const { articolo, slug } = Astro.props;
-const { Content } = await render(articolo);
+const { Content, headings } = await render(articolo);
 const data = articolo.data;
 
 const url = `/articoli/${slug}`;
@@ -58,7 +59,9 @@ const faqItems = (data.faq ?? []).map((f) => ({ q: f.domanda, a: f.risposta }));
       { name: data.titolo, url },
     ]} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="eyebrow mb-3">{pillarLabels[data.pillar] ?? data.pillar}</div>
       <h1>{data.titolo}</h1>
       {data.sottotitolo && (
@@ -66,11 +69,11 @@ const faqItems = (data.faq ?? []).map((f) => ({ q: f.domanda, a: f.risposta }));
           {data.sottotitolo}
         </p>
       )}
-      <div class="flex items-center gap-4 mt-6 text-sm" style="color:var(--color-ink-500)">
+      <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di {data.autore === 'andrea-bressan' ? 'Andrea Bressan' : data.autore}</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>Aggiornato il {dataUpdHuman}</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>{data.readingTime} min di lettura</span>
       </div>
 
@@ -84,12 +87,14 @@ const faqItems = (data.faq ?? []).map((f) => ({ q: f.domanda, a: f.risposta }));
       )}
     </header>
 
-    <div class="prose-article mt-12">
+    <div class="prose-article mt-8">
       {data.tldr && (
         <Tldr>
           <p class="m-0" set:html={data.tldr} />
         </Tldr>
       )}
+
+      <Indice titoli={headings} faq={faqItems.length > 0} forma="riquadro" />
 
       <Content components={{ FbCommunityWidget, FaqAccordion, Tldr }} />
 
@@ -102,6 +107,9 @@ const faqItems = (data.faq ?? []).map((f) => ({ q: f.domanda, a: f.risposta }));
       )}
 
       {data.legacyPath && <LeggiAnche path={data.legacyPath} />}
+    </div>
+    </div>
+    <Indice titoli={headings} faq={faqItems.length > 0} forma="colonna" />
     </div>
   </article>
 

@@ -2,6 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaWebPage from '~/components/SchemaWebPage.astro';
+import Indice from '~/components/Indice.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
@@ -21,8 +22,9 @@ const toc = [
   { id: 'arredamento', label: 'Arredamento: salvaspazio reale' },
   { id: 'manutenzione', label: 'Manutenzione: il calendario stagionale' },
   { id: 'storie', label: 'Storie di chi vive in casa mobile' },
-  { id: 'faq', label: 'Domande frequenti' },
+  { id: 'domande-frequenti', label: 'Domande frequenti' },
 ];
+const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 
 const faq = [
   { q: 'Si può davvero vivere tutto l\'anno in casa mobile in Italia?', a: 'Sì, ed è più diffuso di quanto si pensi. Le condizioni: <strong>1)</strong> casa mobile in <strong>campeggio aperto tutto l\'anno</strong> (sono circa 200 in Italia, prevalentemente Lago di Garda, Toscana, Liguria, Sardegna); <strong>2)</strong> casa mobile con <strong>isolamento adeguato</strong> (pareti 100+ mm, doppi vetri, riscaldamento centrale); <strong>3)</strong> <strong>residenza ottenibile</strong> in molte di queste situazioni, con iter dedicato. Vedi <a href="/vivere/residenza-casa-mobile">la guida residenza</a>.' },
@@ -53,40 +55,29 @@ const correlati = [
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Vivere in Casa Mobile', url: '/vivere' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Vivere in Casa Mobile</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Una pensionata che paga 3.200 €/anno tutto incluso a Sirmione. Una famiglia con due bambini residente da 8 anni in un campeggio di Cavallino. Un ingegnere milanese che lavora in remoto da Marina di Bibbona da gennaio a ottobre. Vivere stabilmente in casa mobile in Italia non è più eccezione: ecco le condizioni concrete, le marche adatte, l'iter residenza al Comune e i numeri reali del costo annuale.
       </p>
-      <div class="flex items-center gap-4 mt-6 text-sm" style="color:var(--color-ink-500)">
+      <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>Aggiornato il 29 aprile 2026</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>14 min di lettura</span>
       </div>
     </header>
 
-    <div class="grid lg:grid-cols-12 gap-12 mt-12">
-      <aside class="lg:col-span-3 hidden lg:block">
-        <div class="sticky top-20">
-          <div class="eyebrow mb-3">Indice</div>
-          <ul class="space-y-2 text-sm" style="list-style:none;padding:0">
-            {toc.map((t) => (
-              <li><a href={`#${t.id}`} class="no-underline hover:underline" style="color:var(--color-ink-700)">{t.label}</a></li>
-            ))}
-          </ul>
-          <div class="mt-8">
-            <FbCommunityWidget variant="sidebar" />
-          </div>
-        </div>
-      </aside>
-
-      <div class="lg:col-span-9 prose-article" style="margin:0">
+      <div class="prose-article mt-8">
         <Tldr>
           <p class="m-0">Vivere tutto l'anno in casa mobile in Italia <strong>è possibile e legittimo</strong>: serve campeggio aperto 12 mesi, casa mobile con isolamento adeguato (preferibile gamma all-season), residenza al Comune del campeggio. Costo annuale tipico: <strong>3.000–8.000 €</strong> tutto incluso (piazzola + utenze + manutenzione + assicurazione). Marche più adatte: <strong>IRM all-season, Willerby Lodge, Crippa Concept</strong>.</p>
         </Tldr>
+
+        <Indice titoli={vociIndice} forma="riquadro" />
 
         <h2 id="tutto-anno">Si può vivere tutto l'anno?</h2>
         <p>Sì, in concreto. In Italia ci sono <strong>migliaia di persone</strong> che vivono stabilmente in casa mobile, in 3 contesti principali:</p>
@@ -171,6 +162,10 @@ const correlati = [
 
         <FaqAccordion items={faq} title="Domande frequenti su vivere in casa mobile" />
       </div>
+    </div>
+    <Indice titoli={vociIndice} forma="colonna">
+      <div class="mt-8"><FbCommunityWidget variant="sidebar" /></div>
+    </Indice>
     </div>
 
     <section class="mt-24">

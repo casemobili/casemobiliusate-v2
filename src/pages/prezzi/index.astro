@@ -2,6 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaWebPage from '~/components/SchemaWebPage.astro';
+import Indice from '~/components/Indice.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
@@ -22,8 +23,9 @@ const toc = [
   { id: 'spese-extra', label: 'Le spese extra che il venditore non sempre dichiara' },
   { id: 'trattare', label: 'Come trattare il prezzo (e di quanto)' },
   { id: 'conviene', label: 'Quando conviene davvero comprare usato' },
-  { id: 'faq', label: 'Domande frequenti sui prezzi' },
+  { id: 'domande-frequenti', label: 'Domande frequenti sui prezzi' },
 ];
+const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 
 const faq = [
   { q: 'Qual è il prezzo medio di una casa mobile usata in Italia nel 2026?', a: 'La <strong>fascia più rappresentativa</strong> è 10.000–20.000 €, per case mobili 2018–2022 di marche standard (IRM, O\'Hara, Atlas, Burstner) in buone condizioni, dimensione 8×4 m, in campeggio italiano. Sotto i 10.000 € trovi modelli più datati o da rimettere a posto. Sopra i 25.000 € entri nei premium (Crippa Concept, Willerby high-end) o nei pari-al-nuovo recentissimi.' },
@@ -48,37 +50,24 @@ const correlati = [
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Prezzi & Valutazione', url: '/prezzi' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Prezzi & Valutazione</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Stessa casa mobile, due venditori, 8.000 € di differenza nel prezzo richiesto. Una è troppo cara, l'altra nasconde un difetto strutturale. Se non sai distinguere, perdi soldi due volte: prima al rogito, poi alla rivendita. Ecco le 5 fasce reali pagate nel 2026, cosa le determina, e il calcolatore per la tua situazione specifica.
       </p>
-      <div class="flex items-center gap-4 mt-6 text-sm" style="color:var(--color-ink-500)">
+      <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>Aggiornato il 29 aprile 2026</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>15 min di lettura</span>
       </div>
     </header>
 
-    <div class="grid lg:grid-cols-12 gap-12 mt-12">
-      <aside class="lg:col-span-3 hidden lg:block">
-        <div class="sticky top-20">
-          <div class="eyebrow mb-3">Indice</div>
-          <ul class="space-y-2 text-sm" style="list-style:none;padding:0">
-            {toc.map((t) => (
-              <li><a href={`#${t.id}`} class="no-underline hover:underline" style="color:var(--color-ink-700)">{t.label}</a></li>
-            ))}
-          </ul>
-          <div class="mt-8">
-            <FbCommunityWidget variant="sidebar" />
-          </div>
-        </div>
-      </aside>
-
-      <div class="lg:col-span-9 prose-article" style="margin:0">
+      <div class="prose-article mt-8">
         <Tldr>
           <p class="m-0"><strong>Tutto quello che devi sapere in 5 righe</strong></p>
           <ol class="my-2">
@@ -89,6 +78,8 @@ const correlati = [
             <li>"<strong>Chiavi in mano</strong>" significa quasi sempre "pronta da prendere in piazzola", non consegnata</li>
           </ol>
         </Tldr>
+
+        <Indice titoli={vociIndice} forma="riquadro" />
 
         <h2 id="fascia-prezzo">Le fasce di prezzo reali nel 2026</h2>
         <p>Ho aggregato le quotazioni dai principali marketplace europei (specializzati di settore + generalisti italiani sezione caravan/camper) più le mie osservazioni dirette di mercato negli ultimi 12 mesi. Risultato: il mercato italiano delle case mobili usate si distribuisce in 5 fasce abbastanza nette.</p>
@@ -217,6 +208,10 @@ const correlati = [
 
         <FaqAccordion items={faq} title="Domande frequenti sui prezzi" />
       </div>
+    </div>
+    <Indice titoli={vociIndice} forma="colonna">
+      <div class="mt-8"><FbCommunityWidget variant="sidebar" /></div>
+    </Indice>
     </div>
 
     <section class="mt-24">

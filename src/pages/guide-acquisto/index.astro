@@ -2,6 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaWebPage from '~/components/SchemaWebPage.astro';
+import Indice from '~/components/Indice.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
@@ -21,8 +22,9 @@ const toc = [
   { id: 'pagamento', label: 'Pagamento sicuro' },
   { id: 'garanzia', label: 'Garanzia legale e commerciale' },
   { id: 'truffe', label: 'Le 10 truffe ricorrenti' },
-  { id: 'faq', label: 'Domande frequenti' },
+  { id: 'domande-frequenti', label: 'Domande frequenti' },
 ];
+const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 
 const faq = [
   { q: 'Posso comprare casa mobile usata da privato senza notaio?', a: 'Sì. La casa mobile è un <strong>bene mobile</strong>, non un immobile: la compravendita avviene per atto privato (carta + firme), senza obbligo di notaio. Documento standard: <strong>contratto di vendita</strong> bilaterale con dati delle parti, descrizione tecnica della casa mobile (numero serie, anno, modello, marca), prezzo, modalità pagamento, dichiarazioni di conformità. Per validità legale, registralo all\'Agenzia delle Entrate (200 € circa): non è obbligatorio ma consigliato per acquisti sopra 5.000 €.' },
@@ -47,40 +49,29 @@ const correlati = [
     <SchemaBreadcrumb items={[{ name: 'Home', url: '/' }, { name: 'Guide all\'Acquisto', url: '/guide-acquisto' }]} />
     <SchemaWebPage type="CollectionPage" title={title} description={description} url={url} />
 
-    <header class="max-w-3xl">
+    <div class="articolo-griglia">
+    <div class="articolo-colonna">
+    <header>
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Guide all'Acquisto</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
         Compravendita "a stretta di mano", trasferimento via WhatsApp di 12.000 €, libretto manutenzione "te lo mando dopo", subentro piazzola "lo gestiamo lunedì". Sono i 4 errori che vedo ogni anno e che costano in media 4.000-8.000 € agli acquirenti che li commettono. Ecco come evitarli: i 7 step dell'iter sicuro, contratto modello, sopralluogo 40 punti, 10 truffe da riconoscere.
       </p>
-      <div class="flex items-center gap-4 mt-6 text-sm" style="color:var(--color-ink-500)">
+      <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
-        <span>·</span>
-        <span>Aggiornato il 29 aprile 2026</span>
-        <span>·</span>
+        <span class="punto" aria-hidden="true">·</span>
+        <span>Aggiornato il 28 dicembre 2026</span>
+        <span class="punto" aria-hidden="true">·</span>
         <span>13 min di lettura</span>
       </div>
     </header>
 
-    <div class="grid lg:grid-cols-12 gap-12 mt-12">
-      <aside class="lg:col-span-3 hidden lg:block">
-        <div class="sticky top-20">
-          <div class="eyebrow mb-3">Indice</div>
-          <ul class="space-y-2 text-sm" style="list-style:none;padding:0">
-            {toc.map((t) => (
-              <li><a href={`#${t.id}`} class="no-underline hover:underline" style="color:var(--color-ink-700)">{t.label}</a></li>
-            ))}
-          </ul>
-          <div class="mt-8">
-            <FbCommunityWidget variant="sidebar" />
-          </div>
-        </div>
-      </aside>
-
-      <div class="lg:col-span-9 prose-article" style="margin:0">
+      <div class="prose-article mt-8">
         <Tldr>
           <p class="m-0">L'acquisto si fa per <strong>atto privato</strong> (no notaio). Documenti chiave: certificato CE+EN 1647, libretto manutenzione, ricevute piazzola. Pagamento: <strong>solo bonifico</strong>, mai contanti, 30% pre-contratto + 70% consegna. Garanzia legale: 12 mesi da privato, 24 mesi da dealer. Ispezione preventiva imprescindibile (checklist 30 punti).</p>
         </Tldr>
+
+        <Indice titoli={vociIndice} forma="riquadro" />
 
         <h2 id="iter">L'iter dell'acquisto in 7 step</h2>
         <ol>
@@ -171,6 +162,10 @@ const correlati = [
         <FaqAccordion items={faq} title="Domande frequenti sull'acquisto sicuro" />
       </div>
     </div>
+    <Indice titoli={vociIndice} forma="colonna">
+      <div class="mt-8"><FbCommunityWidget variant="sidebar" /></div>
+    </Indice>
+    </div>
 
     <section class="mt-24">
       <h2>Approfondimenti</h2>
@@ -180,5 +175,5 @@ const correlati = [
     </section>
   </article>
 
-  <SchemaArticle title={title} description={description} datePublished="2026-04-29" dateModified="2026-04-29" url={fullUrl} />
+  <SchemaArticle title={title} description={description} datePublished="2026-04-29" dateModified="2026-12-28" url={fullUrl} />
 </BaseLayout>
