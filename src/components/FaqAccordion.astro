@@ -11,7 +11,12 @@ interface Props {
   title?: string;
 }
 
-const { items, title = 'Domande frequenti' } = Astro.props;
+const { title = 'Domande frequenti' } = Astro.props;
+// Alcune risposte arrivano con il grassetto e i link di Markdown: senza questo si vedono asterischi e parentesi.
+const daMarkdown = (t: string) => t
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\[([^\]]+)\]\(((?:\/|https:\/\/)[^\s)]+)\)/g, '<a href="$2">$1</a>');
+const items = Astro.props.items.map((f) => ({ ...f, a: daMarkdown(f.a) }));
 ---
 
 <section class="my-12" id="domande-frequenti">
