@@ -22,7 +22,7 @@ const byPillar = PILLARS.map((p) => ({
   desc: p.desc,
   items: withUrl
     .filter((a) => a.pillar === p.slug)
-    .sort((x, y) => y.updated.getTime() - x.updated.getTime()),
+    .sort((x, y) => y.updated.getTime() - x.updated.getTime() || x.titolo.localeCompare(y.titolo, 'it')),
 })).filter((g) => g.items.length > 0);
 
 const total = withUrl.length;
