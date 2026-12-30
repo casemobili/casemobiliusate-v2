@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import NotaPrezzi from '~/components/NotaPrezzi.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaWebPage from '~/components/SchemaWebPage.astro';
 import Indice from '~/components/Indice.astro';
@@ -12,11 +13,11 @@ import CalcolatorePrezzi from '~/components/CalcolatorePrezzi.astro';
 
 const url = '/prezzi';
 const fullUrl = `https://www.casemobiliusate.com${url}`;
-const title = 'Prezzi case mobili usate 2026: 5 fasce reali da 5.000 a 50.000 €';
-const description = 'I prezzi reali delle case mobili usate pagati nel 2026 in Italia, fascia per fascia: cosa fa salire il prezzo, cosa lo abbatte.';
+const title = 'Prezzi case mobili usate 2027: 5 fasce reali da 5.000 a 50.000 €';
+const description = 'Quanto costano le case mobili usate in Italia nel 2027, fascia per fascia: cosa fa salire il prezzo, cosa lo abbatte.';
 
 const toc = [
-  { id: 'fascia-prezzo', label: 'Le fasce di prezzo reali nel 2026' },
+  { id: 'fascia-prezzo', label: 'Le fasce di prezzo reali nel 2027' },
   { id: 'cosa-determina', label: 'Cosa determina davvero il prezzo' },
   { id: 'calcolatore', label: 'Calcolatore prezzo personalizzato' },
   { id: 'argus', label: 'Listino argus per modello e anno' },
@@ -28,7 +29,7 @@ const toc = [
 const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 
 const faq = [
-  { q: 'Qual è il prezzo medio di una casa mobile usata in Italia nel 2026?', a: 'La <strong>fascia più rappresentativa</strong> è 10.000–20.000 €, per case mobili 2018–2022 di marche standard (IRM, O\'Hara, Atlas, Burstner) in buone condizioni, dimensione 8×4 m, in campeggio italiano. Sotto i 10.000 € trovi modelli più datati o da rimettere a posto. Sopra i 25.000 € entri nei premium (Crippa Concept, Willerby high-end) o nei pari-al-nuovo recentissimi.' },
+  { q: 'Qual è il prezzo medio di una casa mobile usata in Italia nel 2027?', a: 'La <strong>fascia più rappresentativa</strong> è 10.000–20.000 €, per case mobili 2018–2022 di marche standard (IRM, O\'Hara, Atlas, Burstner) in buone condizioni, dimensione 8×4 m, in campeggio italiano. Sotto i 10.000 € trovi modelli più datati o da rimettere a posto. Sopra i 25.000 € entri nei premium (Crippa Concept, Willerby high-end) o nei pari-al-nuovo recentissimi.' },
   { q: 'Posso davvero trovare case mobili usate sotto i 5.000 €?', a: 'Sì, esistono. Sono in genere casi specifici: modelli pre-2010 datati, da ritirare a carico tuo, qualche infiltrazione o impianto da rivedere, struttura ancora sana. Conviene se sei attrezzato a fare lavori (1.500–4.000 € extra di ristrutturazione tipica) o se vuoi un veicolo di servizio. Da privato puro, evita.' },
   { q: 'Quanto vale una casa mobile usata di 10 anni rispetto a una nuova?', a: 'Una casa mobile di 10 anni in buone condizioni vale circa il <strong>40-50%</strong> del prezzo del modello nuovo equivalente. Il deprezzamento è ripido nei primi 3-4 anni (perde 20-30% nel primo anno), poi rallenta sensibilmente. Dopo 15 anni il valore si stabilizza intorno al 30% del nuovo, quasi senza più perdita finché la struttura tiene.' },
   { q: 'I prezzi includono il trasporto?', a: 'Quasi mai. Il <strong>"chiavi in mano"</strong> di solito significa "pronta da prendere in piazzola", non "consegnata a casa tua". Il trasporto è un servizio a parte: 1.000–4.000 € per percorsi medi italiani, con punte fino a 6.000 € per Sud-Isole o trasporti eccezionali (case oltre 2.55 m di larghezza). Quando ti danno un preventivo "chiavi in mano", chiedi sempre per iscritto cosa è incluso.' },
@@ -39,7 +40,7 @@ const faq = [
 ];
 
 const correlati = [
-  { href: '/prezzi/quanto-costa-casa-mobile-usata', category: 'Prezzi', title: 'Quanto costa davvero una casa mobile usata: la guida completa 2026', excerpt: 'Tutti i prezzi reali del mercato 2026, fascia per fascia, con esempi concreti tratti dagli annunci attuali.', readTime: '12 min' },
+  { href: '/prezzi/quanto-costa-casa-mobile-usata', category: 'Prezzi', title: 'Quanto costa davvero una casa mobile usata: la guida completa 2027', excerpt: 'Tutti i prezzi reali del mercato 2027, fascia per fascia, con esempi concreti tratti dagli annunci attuali.', readTime: '12 min' },
   { href: '/prezzi/listino-argus-modelli', category: 'Prezzi', title: 'Listino argus case mobili usate per modello e anno', excerpt: 'Quanto vale davvero la tua Atlas Excelsior 2018 o la tua Willerby Westmorland 2015: tabelle di riferimento.', readTime: '10 min' },
   { href: '/prezzi/casa-mobile-usata-sotto-5000-euro', category: 'Prezzi', title: 'Casa mobile usata sotto i 5.000 €: dove cercare e cosa controllare', excerpt: 'Esistono, ma sono campi minati. La guida tecnica per riconoscere quando vale davvero la pena.', readTime: '8 min' },
 ];
@@ -56,22 +57,23 @@ const correlati = [
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4" style="background-color:var(--color-forest-100);color:var(--color-forest-800)">Pilastro · Prezzi & Valutazione</div>
       <h1>{title}</h1>
       <p class="text-lg md:text-xl mt-6 leading-relaxed" style="color:var(--color-ink-700)">
-        Stessa casa mobile, due venditori, 8.000 € di differenza nel prezzo richiesto. Una è troppo cara, l'altra nasconde un difetto strutturale. Se non sai distinguere, perdi soldi due volte: prima al rogito, poi alla rivendita. Ecco le 5 fasce reali pagate nel 2026, cosa le determina, e il calcolatore per la tua situazione specifica.
+        Stessa casa mobile, due venditori, 8.000 € di differenza nel prezzo richiesto. Una è troppo cara, l'altra nasconde un difetto strutturale. Se non sai distinguere, perdi soldi due volte: prima al rogito, poi alla rivendita. Ecco le 5 fasce di riferimento per il 2027, cosa le determina, e il calcolatore per la tua situazione specifica.
       </p>
       <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
         <span class="punto" aria-hidden="true">·</span>
-        <span>Aggiornato il 29 aprile 2026</span>
+        <span>Aggiornato il 30 dicembre 2026</span>
         <span class="punto" aria-hidden="true">·</span>
         <span>15 min di lettura</span>
       </div>
+      <NotaPrezzi />
     </header>
 
       <div class="prose-article mt-8">
         <Tldr>
           <p class="m-0"><strong>Tutto quello che devi sapere in 5 righe</strong></p>
           <ol class="my-2">
-            <li>La fascia più rappresentativa nel 2026 è <strong>10.000–20.000 €</strong> (modelli 2018–2022 in buone condizioni)</li>
+            <li>La fascia più rappresentativa nel 2027 è <strong>10.000–20.000 €</strong> (modelli 2018–2022 in buone condizioni)</li>
             <li>Sotto i 5.000 € esistono, ma servono <strong>competenze tecniche</strong> per non comprare un problema</li>
             <li>Sopra i 25.000 € entri nei premium o nei recentissimi pari-al-nuovo</li>
             <li>Il <strong>trasporto</strong> non è quasi mai incluso: aggiungi 1.000–4.000 €</li>
@@ -81,7 +83,7 @@ const correlati = [
 
         <Indice titoli={vociIndice} forma="riquadro" />
 
-        <h2 id="fascia-prezzo">Le fasce di prezzo reali nel 2026</h2>
+        <h2 id="fascia-prezzo">Le fasce di prezzo reali nel 2027</h2>
         <p>Ho aggregato le quotazioni dai principali marketplace europei (specializzati di settore + generalisti italiani sezione caravan/camper) più le mie osservazioni dirette di mercato negli ultimi 12 mesi. Risultato: il mercato italiano delle case mobili usate si distribuisce in 5 fasce abbastanza nette.</p>
 
         <div class="table-scroll">
@@ -228,7 +230,7 @@ const correlati = [
     title={title}
     description={description}
     datePublished="2026-04-29"
-    dateModified="2026-04-29"
+    dateModified="2026-12-30"
     url={fullUrl}
   />
 </BaseLayout>

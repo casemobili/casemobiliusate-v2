@@ -174,7 +174,7 @@ export function evaluateSeo(input: SeoInput): SeoResult {
   });
 
   // Sentiment positivo / power words nel title — scoring leggero
-  const powerWords = /\b(guida|completa|definitiva|aggiornata|verificata|certificata|tecnica|pratica|reali|reale|nuovo|nuova|2026)\b/i;
+  const powerWords = /\b(guida|completa|definitiva|aggiornata|verificata|certificata|tecnica|pratica|reali|reale|nuovo|nuova|20\d\d)\b/i;
   checks.push({
     id: 'title-powerwords',
     category: 'title',

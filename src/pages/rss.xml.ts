@@ -24,7 +24,9 @@ export async function GET(context: APIContext) {
   const sorted = articoli.sort((a, b) => {
     const da = a.data.dataAggiornamento ?? a.data.dataPubblicazione;
     const db = b.data.dataAggiornamento ?? b.data.dataPubblicazione;
-    return db.valueOf() - da.valueOf();
+    return db.valueOf() - da.valueOf()
+      || b.data.dataPubblicazione.valueOf() - a.data.dataPubblicazione.valueOf()
+      || a.id.localeCompare(b.id);
   });
 
   return rss({
@@ -47,7 +49,7 @@ export async function GET(context: APIContext) {
     }),
     customData: `
       <language>it-it</language>
-      <copyright>© 2026 CMU Edizioni</copyright>
+      <copyright>© ${new Date().getFullYear()} CMU Edizioni</copyright>
       <managingEditor>info@casemobiliusate.com (Andrea Bressan)</managingEditor>
       <webMaster>info@casemobiliusate.com (Andrea Bressan)</webMaster>
       <generator>Astro v5</generator>

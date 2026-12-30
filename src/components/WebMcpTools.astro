@@ -18,7 +18,7 @@
         burstner: 3.4, 'crippa concept': 4.0, crippa: 4.0, adria: 3.2, 'sun roller': 3.0, altro: 2.8,
       };
       const ANNI: Record<string, number> = {
-        '2023-2025': 1.4, '2018-2022': 1.2, '2013-2017': 1.0, '2008-2012': 0.7, 'prima-2008': 0.5,
+        'dal-2023': 1.4, '2023-2025': 1.4, '2018-2022': 1.2, '2013-2017': 1.0, '2008-2012': 0.7, 'prima-2008': 0.5,
       };
       const DIMENSIONI: Record<string, number> = {
         compact: 0.6, standard: 0.85, family: 1.0, plus: 1.25, xl: 1.55,
@@ -41,7 +41,7 @@
             type: 'object',
             properties: {
               marca: { type: 'string', description: "Atlas, Willerby, Shelbox, IRM, O'Hara, Burstner, Crippa Concept, Adria, Sun Roller, altro" },
-              anno: { type: 'string', description: '2023-2025 | 2018-2022 | 2013-2017 | 2008-2012 | prima-2008' },
+              anno: { type: 'string', description: 'dal-2023 | 2018-2022 | 2013-2017 | 2008-2012 | prima-2008' },
               dimensione: { type: 'string', description: 'compact | standard | family | plus | xl' },
               condizioni: { type: 'string', description: 'pari-al-nuovo | buone | usurate | da-ristrutturare' },
               accessori: { type: 'array', items: { type: 'string' }, description: 'veranda, aria-condizionata, casetta, mobili, targata' },

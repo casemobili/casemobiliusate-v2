@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import NotaPrezzi from '~/components/NotaPrezzi.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaWebPage from '~/components/SchemaWebPage.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
@@ -10,7 +11,7 @@ import ArticleCard from '~/components/ArticleCard.astro';
 
 const url = '/marche';
 const fullUrl = `https://www.casemobiliusate.com${url}`;
-const title = 'Marche di case mobili usate: 9 produttori a confronto (guida 2026)';
+const title = 'Marche di case mobili usate: 9 produttori a confronto (guida 2027)';
 const description = 'Atlas, Willerby, IRM, O\'Hara, Burstner, Crippa Concept, Adria, Sun Roller, Shelbox: l\'80% del mercato italiano usato. Confronto qualità, prezzi 4.500–40.000 €.';
 
 const marche = [
@@ -35,7 +36,7 @@ const faq = [
 ];
 
 const correlati = [
-  { href: '/marche/atlas', category: 'Marche', title: 'Atlas: la guida tecnica e ai modelli usati più richiesti', excerpt: 'Storia, modelli iconici, prezzi tipici nell\'usato 2026, cosa controllare prima di comprare un\'Atlas.', readTime: '9 min' },
+  { href: '/marche/atlas', category: 'Marche', title: 'Atlas: la guida tecnica e ai modelli usati più richiesti', excerpt: 'Storia, modelli iconici, prezzi tipici nell\'usato 2027, cosa controllare prima di comprare un\'Atlas.', readTime: '9 min' },
   { href: '/marche/willerby', category: 'Marche', title: 'Willerby: l\'inglese che invecchia bene', excerpt: 'Tradizione UK, modelli più diffusi in Italia, prezzi usato e checkpoint tecnici.', readTime: '8 min' },
   { href: '/marche/irm', category: 'Marche', title: 'IRM: la francese dell\'isolamento serio', excerpt: 'Perché è la prima scelta per uso annuale. Modelli, fasce prezzo, dove trovarla in Italia.', readTime: '8 min' },
 ];
@@ -55,10 +56,11 @@ const correlati = [
       <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
         <span class="punto" aria-hidden="true">·</span>
-        <span>Aggiornato il 29 aprile 2026</span>
+        <span>Aggiornato il 30 dicembre 2026</span>
         <span class="punto" aria-hidden="true">·</span>
         <span>14 min di lettura</span>
       </div>
+      <NotaPrezzi />
     </header>
 
     <Tldr>
@@ -154,7 +156,7 @@ const correlati = [
     title={title}
     description={description}
     datePublished="2026-04-29"
-    dateModified="2026-04-29"
+    dateModified="2026-12-30"
     url={fullUrl}
   />
 </BaseLayout>

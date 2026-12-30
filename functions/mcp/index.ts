@@ -89,7 +89,7 @@ const TOOLS = [
         },
         anno: {
           type: 'string',
-          description: 'Una tra: 2023-2025, 2018-2022, 2013-2017, 2008-2012, prima-2008',
+          description: 'Una tra: dal-2023, 2018-2022, 2013-2017, 2008-2012, prima-2008',
         },
         dimensione: {
           type: 'string',
@@ -117,7 +117,7 @@ const MARCHE: Record<string, number> = {
   burstner: 3.4, 'crippa concept': 4.0, crippa: 4.0, adria: 3.2, 'sun roller': 3.0, altro: 2.8,
 };
 const ANNI: Record<string, number> = {
-  '2023-2025': 1.4, '2018-2022': 1.2, '2013-2017': 1.0, '2008-2012': 0.7, 'prima-2008': 0.5,
+  'dal-2023': 1.4, '2023-2025': 1.4, '2018-2022': 1.2, '2013-2017': 1.0, '2008-2012': 0.7, 'prima-2008': 0.5,
 };
 const DIMENSIONI: Record<string, number> = {
   compact: 0.6, standard: 0.85, family: 1.0, plus: 1.25, xl: 1.55,
@@ -185,7 +185,7 @@ function stimaPrezzo(args: Record<string, unknown>) {
   if (mAnno === undefined || mDim === undefined || mCond === undefined) {
     return {
       errore:
-        'Valori non riconosciuti. anno: 2023-2025 | 2018-2022 | 2013-2017 | 2008-2012 | prima-2008. dimensione: compact | standard | family | plus | xl. condizioni: pari-al-nuovo | buone | usurate | da-ristrutturare.',
+        'Valori non riconosciuti. anno: dal-2023 | 2018-2022 | 2013-2017 | 2008-2012 | prima-2008. dimensione: compact | standard | family | plus | xl. condizioni: pari-al-nuovo | buone | usurate | da-ristrutturare.',
     };
   }
 

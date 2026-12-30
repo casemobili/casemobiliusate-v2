@@ -37,7 +37,11 @@ const tuttiArticoli = await getCollection('articoli', ({ data }) => !data.noinde
 const dataDi = (a: (typeof tuttiArticoli)[number]) =>
   (a.data.dataAggiornamento ?? a.data.dataPubblicazione).getTime();
 
-const articoliOrdinati = [...tuttiArticoli].sort((x, y) => dataDi(y) - dataDi(x));
+// A pari data vengono prima le guide pubblicate da meno tempo: senza, l'ordine cambiava a ogni build.
+const articoliOrdinati = [...tuttiArticoli].sort((x, y) =>
+  dataDi(y) - dataDi(x)
+  || y.data.dataPubblicazione.getTime() - x.data.dataPubblicazione.getTime()
+  || x.id.localeCompare(y.id));
 
 // Ultimo aggiornamento del sito = la data più recente in assoluto
 const ultimaDataSito = articoliOrdinati.length
@@ -68,9 +72,10 @@ const indiceGuide = PILLARS.map((p) => ({
     })),
 })).filter((g) => g.items.length > 0);
 
-// L'anno nel titolo è quello dell'ultimo contenuto pubblicato o aggiornato:
-// passa all'anno nuovo da solo, quando esce la prima guida dell'anno.
-const titoloHome = `Case mobili usate: prezzi, permessi e dove comprarle (${ultimaDataSito.getFullYear()})`;
+// L'anno nel titolo segue l'ultimo contenuto pubblicato o aggiornato. Da dicembre
+// vale già l'anno che sta per iniziare, come nei titoli delle guide.
+const annoGuide = ultimaDataSito.getFullYear() + (ultimaDataSito.getMonth() === 11 ? 1 : 0);
+const titoloHome = `Case mobili usate: prezzi, permessi e dove comprarle (${annoGuide})`;
 const descrizioneHome = 'Case mobili usate in Italia: quanto costano, dove si comprano, dove si possono mettere. Fasce di prezzo, normativa per 20 regioni. Nessuna vendita.';
 
 const faqHome = [

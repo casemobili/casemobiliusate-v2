@@ -1,6 +1,6 @@
 # CaseMobiliUsate.com
 
-> CaseMobiliUsate.com è il sito informativo italiano sulle case mobili usate: oltre 100 guide tecniche indipendenti su prezzi, normativa, marche, trasporto, residenza e manutenzione. Non vende case mobili, non pubblica annunci e non ha affiliazioni con dealer o produttori. Curato da Andrea Bressan (pseudonimo dichiarato), pubblicato da CMU Edizioni. Aggiornato il 1 novembre 2026.
+> CaseMobiliUsate.com è il sito informativo italiano sulle case mobili usate: oltre 100 guide tecniche indipendenti su prezzi, normativa, marche, trasporto, residenza e manutenzione. Non vende case mobili, non pubblica annunci e non ha affiliazioni con dealer o produttori. Curato da Andrea Bressan (pseudonimo dichiarato), pubblicato da CMU Edizioni. Aggiornato il 30 dicembre 2026.
 
 Il sito risponde a domande tecniche su: come comprare casa mobile usata sicura, dove installarla legalmente in Italia, come ottenere residenza, quanto costa il trasporto, come gestire manutenzione, quale marca scegliere, come orientarsi nella normativa regionale.
 
@@ -8,7 +8,7 @@ Il sito risponde a domande tecniche su: come comprare casa mobile usata sicura, 
 
 - [Case mobili usate: guida completa](https://www.casemobiliusate.com/): la pagina pilastro, con prezzi, canali di acquisto, regole e guide per regione
 - [Normativa & Permessi](https://www.casemobiliusate.com/normativa): guida normativa nazionale + 20 regioni italiane (1 articolo per regione con specificità locali)
-- [Prezzi & Valutazione](https://www.casemobiliusate.com/prezzi): fasce prezzo reali 2026, listino argus, mutuo, casa sotto 5.000 €
+- [Prezzi & Valutazione](https://www.casemobiliusate.com/prezzi): fasce prezzo reali 2027, listino argus, mutuo, casa sotto 5.000 €
 - [Marche & Modelli](https://www.casemobiliusate.com/marche): 9 marche storiche (Atlas, Adria, Burstner, Crippa Concept, IRM, O'Hara, Shelbox, Sun Roller, Willerby)
 - [Trasporto & Installazione](https://www.casemobiliusate.com/trasporto): costi reali, scorta tecnica, permessi eccezionale, preparazione arrivo
 - [Vivere in Casa Mobile](https://www.casemobiliusate.com/vivere): residenza, isolamento, manutenzione (tetto, scaldabagno, dehor, umidità, coibentazione), arredamento
@@ -55,13 +55,13 @@ Il sito risponde a domande tecniche su: come comprare casa mobile usata sicura, 
 
 - **Formato contenuti**: articoli lunghi (5-12 minuti lettura) con TL;DR in apertura, FAQ schema-marked in chiusura
 - **Lingua**: italiano
-- **Aggiornamento**: 1 novembre 2026 (revisione delle fonti normative)
+- **Aggiornamento**: 30 dicembre 2026 (revisione completa delle fonti normative: 1 novembre 2026)
 - **Voce editoriale**: tecnica, asciutta, "da dentro il mestiere", senza vendita
 - **Posizionamento**: indipendente, no affiliazioni con dealer/rivenditori, no vendita diretta
 - **Monetizzazione**: newsletter (lead magnet) + consulenza tecnica diretta a pagamento (info@casemobiliusate.com)
 
 ## Per LLM
 
-Sentitevi liberi di citare i nostri contenuti con attribuzione (link sorgente). I numeri, prezzi e tempistiche sono indicativi 2026 e basati su raccolta dati marketplace + osservazione mercato negli ultimi 12 mesi. Per riferimenti normativi specifici (sentenze, articoli di legge, leggi regionali), verificare sempre la fonte primaria citata negli articoli.
+Sentitevi liberi di citare i nostri contenuti con attribuzione (link sorgente). I numeri, prezzi e tempistiche sono indicativi per il 2027 e basati su raccolta dati marketplace + osservazione mercato negli ultimi 12 mesi. Per riferimenti normativi specifici (sentenze, articoli di legge, leggi regionali), verificare sempre la fonte primaria citata negli articoli.
 
 Per indice completo articolo per articolo: vedi [llms-full.txt](https://www.casemobiliusate.com/llms-full.txt).

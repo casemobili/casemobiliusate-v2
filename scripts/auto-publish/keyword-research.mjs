@@ -33,12 +33,14 @@ const SEED_KEYWORDS = [
 ];
 
 // Modificatori query high-intent
+const oggiUtc = new Date();
+const ANNO = String(oggiUtc.getUTCFullYear() + (oggiUtc.getUTCMonth() === 11 ? 1 : 0));
 const MODIFIERS = [
   'come', 'quando', 'dove', 'quanto', 'perché', 'quale',
   'migliore', 'opinioni', 'recensioni',
   'prezzi', 'costi', 'costo',
   'usate', 'usata', 'seconda mano',
-  '2026', 'normativa', 'permessi',
+  ANNO, 'normativa', 'permessi',
   'vivere', 'abitare', 'residenza',
   'campeggio', 'terreno', 'agricolo',
   'piazzola', 'subentro',
@@ -111,7 +113,7 @@ function scoreKeyword(kw, publishedNormSets) {
   if (wordCount >= 3) score += 20;
   if (wordCount >= 4) score += 15;
   // Contiene modificatore high-intent
-  if (/come|quanto|dove|quando|perché|quale|migliore|prezzi|costi|usate?|2026|normativa|permessi|vivere|residenza|campeggio|terreno|truffa|errori|attenzione|manutenzione|isolamento|inverno|nuova|differenza/i.test(kw)) score += 15;
+  if (/come|quanto|dove|quando|perché|quale|migliore|prezzi|costi|usate?|20\d\d|normativa|permessi|vivere|residenza|campeggio|terreno|truffa|errori|attenzione|manutenzione|isolamento|inverno|nuova|differenza/i.test(kw)) score += 15;
   // Contiene "casa mobile" o "case mobili" o "mobil home" (rilevante)
   if (/casa\s+mobile|case\s+mobili|mobil[\s-]home|casette\s+mobili/i.test(kw)) score += 25;
   return score;

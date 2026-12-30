@@ -11,7 +11,7 @@ import ArticleCard from '~/components/ArticleCard.astro';
 
 const url = '/guide-acquisto';
 const fullUrl = `https://www.casemobiliusate.com${url}`;
-const title = 'Comprare casa mobile usata in 7 step: l\'iter sicuro (2026)';
+const title = 'Comprare casa mobile usata in 7 step: l\'iter sicuro (2027)';
 const description = 'Comprare una casa mobile usata senza errori: 7 step dal budget al rogito privato, contratto modello, documenti da pretendere e controlli al sopralluogo.';
 
 const toc = [
@@ -29,7 +29,7 @@ const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 const faq = [
   { q: 'Posso comprare casa mobile usata da privato senza notaio?', a: 'Sì. La casa mobile è un <strong>bene mobile</strong>, non un immobile: la compravendita avviene per atto privato (carta + firme), senza obbligo di notaio. Documento standard: <strong>contratto di vendita</strong> bilaterale con dati delle parti, descrizione tecnica della casa mobile (numero serie, anno, modello, marca), prezzo, modalità pagamento, dichiarazioni di conformità. Per validità legale, registralo all\'Agenzia delle Entrate (200 € circa): non è obbligatorio ma consigliato per acquisti sopra 5.000 €.' },
   { q: 'Quali documenti deve consegnarmi il venditore?', a: 'Pacchetto standard: <strong>1)</strong> certificato CE + conformità EN 1647 originale; <strong>2)</strong> libretto manutenzione (se esistente); <strong>3)</strong> certificato pagamento bollo se la casa mobile è targata; <strong>4)</strong> ultime ricevute pagamento piazzola (se in campeggio); <strong>5)</strong> ricevuta ultima revisione caldaia/gas (se gas attivo); <strong>6)</strong> contratto di vendita originale del precedente passaggio (se esistente). Se mancano: chiedi al campeggio o richiedi al produttore se la casa è recente.' },
-  { q: 'Conviene pagare in contanti?', a: 'No, mai. Il <strong>contante è tracciato male</strong> e ti espone a 3 rischi: 1) pagare e non ricevere; 2) limiti antiriciclaggio (sopra 5.000 € sei in zona dichiarazione obbligatoria); 3) nessuna prova di pagamento per eventuali contenziosi. Strumento corretto: <strong>bonifico bancario</strong> con causale dettagliata ("Acquisto casa mobile [marca] [modello] anno [X], serie [Y], da [venditore] a [acquirente] per [prezzo]"). 30% al pre-contratto, 70% alla consegna firmata.' },
+  { q: 'Conviene pagare in contanti?', a: 'No, mai. Il <strong>contante è tracciato male</strong> e ti espone a 3 rischi: 1) pagare e non ricevere; 2) da 5.000 € in su il contante è vietato, anche tra privati; 3) nessuna prova di pagamento per eventuali contenziosi. Strumento corretto: <strong>bonifico bancario</strong> con causale dettagliata ("Acquisto casa mobile [marca] [modello] anno [X], serie [Y], da [venditore] a [acquirente] per [prezzo]"). 30% al pre-contratto, 70% alla consegna firmata.' },
   { q: 'Cosa succede se scopro un difetto dopo l\'acquisto?', a: 'Dipende da chi hai comprato. Da <strong>privato</strong>: garanzia legale 12 mesi su difetti non dichiarati e non rilevabili al momento dell\'acquisto (vizi occulti). Da <strong>dealer professionista</strong>: garanzia legale 24 mesi su tutti i difetti di conformità. Per attivare la garanzia: <strong>contestazione scritta</strong> al venditore entro 8 giorni dalla scoperta del difetto, raccomandata o PEC. Se il venditore non risponde: ricorso al giudice di pace (tipicamente cause sotto 5.000 €) o avvocato.' },
   { q: 'Esiste un "ricessione di acquisto" come per i contratti online?', a: 'No, non per la casa mobile usata. Il diritto di recesso 14 giorni vale per acquisti online o fuori dal punto vendita, ma <strong>non per beni mobili usati acquistati di persona</strong> dopo ispezione. Significa: una volta firmato il contratto e versato pagamento, sei impegnato. Per questo l\'<strong>ispezione preventiva</strong> e il contratto di vendita ben fatto sono fondamentali.' },
   { q: 'Posso recuperare i soldi se la casa mobile è stata venduta come "non danneggiata" e invece lo era?', a: 'Sì, in due strade. <strong>1)</strong> Garanzia legale (12-24 mesi a seconda venditore): contestazione scritta + richiesta riparazione/sostituzione/rimborso; <strong>2)</strong> Azione di nullità contratto per <strong>dolo</strong> (truffa) se dimostri che il venditore conosceva il difetto e lo ha nascosto: ricorso a giudice civile, può richiedere 1-3 anni. Importante: avere prove (foto pre-acquisto della casa, contratto con dichiarazione "in buone condizioni", testimoni).' },
@@ -60,7 +60,7 @@ const correlati = [
       <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
         <span class="punto" aria-hidden="true">·</span>
-        <span>Aggiornato il 28 dicembre 2026</span>
+        <span>Aggiornato il 30 dicembre 2026</span>
         <span class="punto" aria-hidden="true">·</span>
         <span>13 min di lettura</span>
       </div>
@@ -175,5 +175,5 @@ const correlati = [
     </section>
   </article>
 
-  <SchemaArticle title={title} description={description} datePublished="2026-04-29" dateModified="2026-12-28" url={fullUrl} />
+  <SchemaArticle title={title} description={description} datePublished="2026-04-29" dateModified="2026-12-30" url={fullUrl} />
 </BaseLayout>

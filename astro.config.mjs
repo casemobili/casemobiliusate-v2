@@ -3,6 +3,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
+import GithubSlugger from 'github-slugger';
 
 // Sitemap: lastmod è la data scritta nell'articolo, non quella del build.
 // Con new Date() ogni pubblicazione diceva a Google che tutte le pagine erano
@@ -41,6 +42,33 @@ function rehypeTabelle() {
   return (albero) => visita(albero);
 }
 
+// Ancore stabili: i titoli delle sezioni portano l'anno («Prezzi reali 2027») e a
+// ogni gennaio l'indirizzo #prezzi-reali-... cambierebbe, rompendo i link già in
+// giro e i salti che Google mostra nei risultati. L'ancora resta quella del 2026.
+// Dentro «titoliCambiati» stanno i titoli riscritti: testo nuovo → testo originale.
+const titoliCambiati = {
+  'Cosa è cambiato nel 2026': 'Cosa cambia nel 2026',
+  'Aspetti normativi: cosa vale nel 2027': 'Aspetti normativi: cosa cambia nel 2026',
+  'VPF fino a 10 anni (produzione 2017-2027)': 'VPF fino a 10 anni (produzione 2016-2026)',
+  'VPF 11-20 anni (produzione 2007-2016)': 'VPF 11-20 anni (produzione 2006-2015)',
+  'VPF oltre 20 anni (produzione ante 2007)': 'VPF oltre 20 anni (produzione ante 2006)',
+};
+function rehypeAncoreStabili() {
+  const testo = (n) => (n.type === 'text' ? n.value : (n.children ?? []).map(testo).join(''));
+  const visita = (nodo) => {
+    for (const figlio of nodo.children ?? []) {
+      if (figlio.type === 'element' && /^h[2-6]$/.test(figlio.tagName) && !figlio.properties?.id) {
+        const attuale = testo(figlio).trim();
+        const originale = titoliCambiati[attuale] ?? attuale.replace(/2027/g, '2026');
+        if (originale !== attuale) {
+          figlio.properties = { ...figlio.properties, id: new GithubSlugger().slug(originale).replace(/-$/, '') };
+        }
+      } else visita(figlio);
+    }
+  };
+  return (albero) => visita(albero);
+}
+
 export default defineConfig({
   site: 'https://www.casemobiliusate.com',
   trailingSlash: 'never',
@@ -56,7 +84,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    rehypePlugins: [rehypeTabelle],
+    rehypePlugins: [rehypeTabelle, rehypeAncoreStabili],
   },
   integrations: [
     mdx(),

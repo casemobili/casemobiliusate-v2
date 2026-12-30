@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import NotaPrezzi from '~/components/NotaPrezzi.astro';
 import SchemaBreadcrumb from '~/components/SchemaBreadcrumb.astro';
 import SchemaArticle from '~/components/SchemaArticle.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
@@ -8,7 +9,7 @@ import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 
 const url = '/prezzi/listino-argus-modelli';
 const fullUrl = `https://www.casemobiliusate.com${url}`;
-const title = 'Listino argus case mobili usate per modello e anno (2026)';
+const title = 'Listino argus case mobili usate per modello e anno (2027)';
 const description = 'Listino prezzi indicativi per i 10 modelli più diffusi in Italia (Atlas Excelsior, Willerby Westmorland, IRM Super Mercure, O\'Hara 1064, Burstner Marina).';
 
 const faq = [
@@ -61,10 +62,11 @@ const tabella = [
       <div class="riga-dati mt-6 text-sm" style="color:var(--color-ink-500)">
         <span>A cura di Andrea Bressan</span>
         <span class="punto" aria-hidden="true">·</span>
-        <span>Aggiornato il 29 aprile 2026</span>
+        <span>Aggiornato il 30 dicembre 2026</span>
         <span class="punto" aria-hidden="true">·</span>
         <span>9 min di lettura</span>
       </div>
+      <NotaPrezzi />
     </header>
 
     <div class="prose-article mt-12">
@@ -80,7 +82,7 @@ const tabella = [
               <th>Modello</th>
               <th>Dimensione</th>
               <th>Anno</th>
-              <th>Range prezzo 2026</th>
+              <th>Range prezzo 2027</th>
             </tr>
           </thead>
           <tbody>
@@ -123,7 +125,7 @@ const tabella = [
         <li>I prezzi <strong>fluttuano stagionalmente</strong>: alta stagione richiesta (marzo-luglio) = +5-10%, bassa stagione (ottobre-gennaio) = -5-10%</li>
         <li>La tabella è <strong>per casa mobile in piazzola</strong>: se la casa è da prendere "fuori piazzola" e da trasportare, sottrai 1.000-3.000 € (la piazzola pronta vale tanto)</li>
         <li>Per modelli rari o premium (Crippa Concept top, Willerby Lodge alta gamma) la fascia può andare oltre il range tabellare</li>
-        <li>I prezzi sono <strong>aggiornati a aprile 2026</strong>: rivediamo la tabella ogni 6 mesi (dimezza la velocità di obsolescenza tipica)</li>
+        <li>Le fasce sono <strong>stime ricavate dal mercato 2026</strong>, usate come riferimento per il 2027: prima di trattare confrontale con gli annunci della tua zona</li>
       </ul>
 
       <FbCommunityWidget variant="card" />
@@ -132,5 +134,5 @@ const tabella = [
     </div>
   </article>
 
-  <SchemaArticle title={title} description={description} datePublished="2026-04-29" dateModified="2026-04-29" url={fullUrl} />
+  <SchemaArticle title={title} description={description} datePublished="2026-04-29" dateModified="2026-12-30" url={fullUrl} />
 </BaseLayout>

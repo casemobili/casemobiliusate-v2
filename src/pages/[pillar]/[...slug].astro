@@ -10,6 +10,7 @@ import LicenzaDati from '~/components/LicenzaDati.astro';
 import LeggiAnche from '~/components/LeggiAnche.astro';
 import FaqAccordion from '~/components/FaqAccordion.astro';
 import Tldr from '~/components/Tldr.astro';
+import NotaPrezzi from '~/components/NotaPrezzi.astro';
 import Indice from '~/components/Indice.astro';
 import FbCommunityWidget from '~/components/FbCommunityWidget.astro';
 
@@ -60,6 +61,10 @@ const dataUpdHuman = (data.dataAggiornamento ?? data.dataPubblicazione).toLocale
 
 const faqItems = (data.faq ?? []).map((f) => ({ q: f.domanda, a: f.risposta }));
 
+// Prezzi o costi accostati al 2027: serve la nota sull'origine delle cifre.
+const testoGuida = [data.titolo, data.tldr, ...(data.faq ?? []).flatMap((f) => [f.domanda, f.risposta]), articolo.body].join('\n');
+const prezziAnnoNuovo = /(prezz|cost[aio]|€|euro|range|fasci|quotazion)[^\n.]{0,60}2027|2027[^\n.]{0,60}(prezz|cost[aio]|€|euro)/i.test(testoGuida.replace(/\]\([^)]*\)/g, ']'));
+
 const breadcrumbName = data.titolo.length > 50 ? data.titolo.slice(0, 50) + '...' : data.titolo;
 ---
 
@@ -88,6 +93,7 @@ const breadcrumbName = data.titolo.length > 50 ? data.titolo.slice(0, 50) + '...
         <span class="punto" aria-hidden="true">·</span>
         <span>{data.readingTime} min di lettura</span>
       </div>
+      {prezziAnnoNuovo && <NotaPrezzi />}
 
       {data.coverImage && (
         <figure class="mt-8 m-0">
