@@ -29,7 +29,7 @@ const vociIndice = toc.map((t) => ({ depth: 2, slug: t.id, text: t.label }));
 const faq = [
   { q: 'Quanto costa trasportare una casa mobile in Italia nel 2027?', a: 'Range tipici: <strong>1.000–1.500 €</strong> per percorsi corti regionali (entro 200 km) con casa mobile sotto i 2,55 m di larghezza; <strong>1.500–2.500 €</strong> per percorsi medi (200-600 km); <strong>2.500–4.500 €</strong> per percorsi lunghi (600+ km) o trasporto eccezionale. La Sicilia/Sardegna richiede traghetto e si aggiungono 800-1.500 € extra. Sono stime: ogni preventivo dipende da percorso specifico, accessibilità del campeggio di partenza/arrivo, peso e larghezza.' },
   { q: 'Quando una casa mobile è "trasporto eccezionale"?', a: 'Quando supera uno di questi limiti del Codice della Strada italiano: <strong>larghezza 2,55 m</strong>, <strong>altezza 4,00 m</strong>, <strong>lunghezza 16,5 m</strong>, <strong>peso 44 t totali</strong>. Quasi tutte le case mobili superano la larghezza: una 8×4 m è larga 4 metri, e anche i modelli da 3 metri sono oltre il limite. Il trasporto eccezionale costa 30-50% in più del trasporto standard.' },
-  { q: 'Servono permessi specifici per il trasporto?', a: 'Per trasporto standard: nessun permesso particolare oltre alla normale autorizzazione del trasportatore. Per <strong>trasporto eccezionale</strong>: serve l\'<strong>autorizzazione degli enti che gestiscono le strade</strong> (ANAS, società autostradale, Regione o Provincia delegata), oltre i 3 metri di larghezza la <strong>scorta tecnica</strong> (due autoveicoli per una casa da 4 metri), <strong>orari ristretti</strong> (spesso solo notte o weekend per evitare traffico). I permessi li ottiene la ditta trasportatore: tu non devi fare nulla, ma costano e si vedono in fattura.' },
+  { q: 'Servono permessi specifici per il trasporto?', a: 'Per trasporto standard: nessun permesso particolare oltre alla normale autorizzazione del trasportatore. Per <strong>trasporto eccezionale</strong>: serve l\'<strong>autorizzazione degli enti che gestiscono le strade</strong> (ANAS, società autostradale, Regione o Provincia delegata), oltre i 3 metri di larghezza la <strong>scorta tecnica</strong> (due autoveicoli per una casa da 4 metri), e una data <strong>fuori dai giorni di divieto</strong> (domeniche, festivi e alcuni venerdì e sabati). I permessi li ottiene la ditta trasportatore: tu non devi fare nulla, ma costano e si vedono in fattura.' },
   { q: 'Posso trasportare la casa mobile da solo?', a: 'Tecnicamente sì, in due casi specifici: <strong>(1)</strong> casa mobile <strong>targata e omologata</strong> come rimorchio, con tua patente B+E o C+E e veicolo trainante adeguato; <strong>(2)</strong> casa mobile entro i limiti standard, con un mezzo abilitato. In pratica però: il 90% delle case mobili in Italia non è targata né omologata per traino su strada, e richiede trasporto su rimorchio professionale. Il fai-da-te è sconsigliato perché: il telaio non sempre regge il traino, le luci/freni richiesti sono complessi, una casa mobile danneggiata in trasporto vale 30-50% meno. Affidati a un trasportatore.' },
   { q: 'Quando devo prenotare il trasporto?', a: '<strong>4-8 settimane prima</strong> della data desiderata, soprattutto da maggio a settembre (alta stagione, le ditte specializzate sono piene). Se la casa mobile è in campeggio, devi anche concordare con la direzione del campeggio: lo spostamento di una casa mobile in alta stagione è quasi sempre vietato per non disturbare gli ospiti. Si preferisce ottobre-aprile.' },
   { q: 'Cosa succede se la casa mobile arriva danneggiata?', a: 'Il trasportatore professionale è obbligatoriamente assicurato per danni in trasporto. Procedura: <strong>1)</strong> all\'arrivo verifica la casa mobile prima di firmare la bolla di consegna; <strong>2)</strong> qualsiasi danno (anche piccolo: ammaccatura, graffio, infisso scheggiato) va annotato sulla bolla con foto; <strong>3)</strong> entro 8 giorni invii reclamo formale al trasportatore. L\'assicurazione copre tipicamente fino a 50.000 € per veicolo. Se firmi la bolla "senza riserve" e poi scopri danni, la copertura decade.' },
@@ -103,7 +103,7 @@ const correlati = [
         </table>
         </div>
 
-        <p>Ai prezzi sopra possono aggiungersi: <strong>scorta tecnica</strong> per trasporto eccezionale (300-800 €), <strong>permesso ZTL</strong> per ingresso in centri storici (50-150 €), <strong>weekend o notte</strong> a richiesta (+15-25%), <strong>ascensore mobile/gru</strong> se la casa va sollevata su rilievi (500-1.500 €).</p>
+        <p>Ai prezzi sopra possono aggiungersi: <strong>scorta tecnica</strong> per trasporto eccezionale (300-800 €), <strong>permesso ZTL</strong> per ingresso in centri storici (50-150 €), <strong>sabato o notte</strong> a richiesta (+15-25%), <strong>ascensore mobile/gru</strong> se la casa va sollevata su rilievi (500-1.500 €).</p>
 
         <h2 id="eccezionale">Quando scatta il trasporto eccezionale</h2>
         <p>I limiti del <strong>Codice della Strada</strong> art. 10 e seguenti:</p>
@@ -118,7 +118,7 @@ const correlati = [
           <li>Autorizzazione al trasporto eccezionale (ANAS per le statali, società concessionaria per le autostrade, Regione o Provincia delegata per le altre strade)</li>
           <li>Scorta tecnica oltre i 3 m di larghezza (due autoveicoli con lampeggianti per una casa da 4 m)</li>
           <li>Percorso autorizzato specifico (non sempre il più corto)</li>
-          <li>Orari restritti (spesso notte, fuori ore di punta)</li>
+          <li>Viaggio fuori dal <a href="/trasporto/eccezionale-permessi-scorte#le-finestre-orarie">calendario dei divieti</a>: niente domeniche, festivi e alcuni venerdì e sabati</li>
           <li>Cartelli "carico eccezionale" su camion e scorte</li>
         </ol>
 
@@ -128,7 +128,7 @@ const correlati = [
           <li>La ditta valuta il percorso e contatta gli enti competenti (Provincia, ANAS, Comuni attraversati)</li>
           <li>Ottiene autorizzazioni specifiche: tipicamente 7-15 giorni di iter</li>
           <li>Pianifica la <a href="/trasporto/scorta-tecnica-costi-km">scorta tecnica</a> (è obbligatoria oltre i 3 m di larghezza)</li>
-          <li>Esegue il trasporto in finestra orario approvata</li>
+          <li>Esegue il trasporto nel giorno e nell'orario ammessi</li>
         </ol>
         <p>Tu, in cambio: <strong>fornisci dati casa mobile</strong> (peso, dimensioni esatte, placca CE+EN1647), <strong>autorizzi accesso</strong> in piazzola di partenza/arrivo, <strong>paghi la fattura</strong> che include tutti i permessi.</p>
 

@@ -18,7 +18,7 @@ const faq = [
   { q: 'Quando scatta l\'obbligo di scorta tecnica?', a: 'Oltre i <strong>3,00 metri di larghezza</strong>, sempre (art. 16 del Regolamento del Codice della Strada). Tra 2,55 e 3,00 metri serve l\'autorizzazione, mentre la scorta diventa obbligatoria solo se il percorso ha corsie più strette di 3,50 metri, come capita nelle strade locali. Serve anche quando il convoglio supera i 25 metri di lunghezza. Una casa mobile 8x4, 9x4 o 10x4 è larga 4 metri e viaggia con <strong>due autoveicoli di scorta</strong>. Se con gronde e sporgenze supera i 4,00 metri, sulle strade a una corsia per senso gli autoveicoli diventano <strong>tre</strong>.' },
   { q: 'Quanto costa la scorta tecnica al km?', a: 'Range 2027: <strong>scorta singola</strong> 1,80-2,80 €/km + 250-450 € forfait base; <strong>scorta doppia</strong> 3,20-4,80 €/km + 400-700 € forfait base. Esempio: trasporto 400 km con scorta doppia = 400 × 4 € + 550 € = <strong>2.150 €</strong> di sola scorta (oltre il costo trasporto base 1.800-2.500 €). Totale tipico trasporto + scorta per 400 km: <strong>4.000-5.500 €</strong>.' },
   { q: 'Posso evitare la scorta riducendo la larghezza?', a: 'Solo se la struttura è stretta. Una casa larga 3 metri che con le sporgenze arriva a 3,30 può tornare a 3,00 e passare da due autoveicoli di scorta a uno. Una casa larga 4 metri resta larga 4 metri anche senza veranda, quindi i due autoveicoli restano. Con le tariffe di questa pagina il passaggio da due a uno fa risparmiare circa <strong>540 € su 200 km</strong> e <strong>1.950 € su 1.000 km</strong>, contro 800-1.600 € di smontaggio e rimontaggio: conviene oltre i 500 km circa.' },
-  { q: 'Quali sono le finestre orarie per trasporto eccezionale con scorta?', a: 'Tipicamente <strong>orari notturni</strong> (22:00-06:00) per trasporti su autostrada/superstrada, <strong>fuori ore di punta</strong> (10:00-15:00 + sabato/festivi) per strade ordinarie. Vietato in: <strong>1)</strong> giorni di particolare traffico (esodi estivi, festivi); <strong>2)</strong> condizioni meteo avverse (vento &gt;50 km/h, pioggia intensa, neve); <strong>3)</strong> alcuni Comuni con divieti specifici (centri storici, ZTL). Le finestre orarie possono raddoppiare durata percorso vs trasporto standard.' },
+  { q: 'Quali sono le finestre orarie per trasporto eccezionale con scorta?', a: 'La regola fissa è il <strong>calendario nazionale dei divieti</strong>, che vale anche per chi ha autorizzazione e scorta. Nel 2027 il trasporto è fermo <strong>tutte le domeniche</strong> (dalle 9 alle 22, dalle 7 alle 22 da giugno a settembre), nei festivi e in alcuni venerdì e sabati, soprattutto a luglio e agosto. Negli altri giorni si viaggia <strong>di giorno e di notte</strong>, salvo gli orari che l\'ente vieta nell\'autorizzazione e i limiti dei Comuni attraversati (centri storici, ZTL). Con neve, ghiaccio, nebbia o scarsa visibilità il convoglio deve lasciare la strada e fermarsi.' },
 ];
 
 const simulazioni = [
@@ -170,7 +170,7 @@ const vociIndice = [
         <li><strong>Autorizzazione comunale</strong>: per Comuni attraversati con ZTL o limiti specifici. Iter 5-10 giorni per Comune</li>
         <li><strong>Coordinamento scorta</strong>: ditta scorta tecnica viene allertata su data e percorso confermati</li>
         <li><strong>Verifica meteo 48h prima</strong>: se vento &gt;50 km/h o pioggia intensa, trasporto rinviato</li>
-        <li><strong>Esecuzione</strong>: convoglio si forma alla partenza, scorta in posizione, partenza in finestra orario approvata</li>
+        <li><strong>Esecuzione</strong>: convoglio si forma alla partenza, scorta in posizione, partenza nel giorno e nell'orario ammessi</li>
       </ol>
 
       <p><strong>Tempi totali iter pre-trasporto</strong>: 3-6 settimane di anticipo necessari (in alta stagione anche 8 settimane).</p>
@@ -192,8 +192,8 @@ const vociIndice = [
       <h3>3. Ottimizzazione percorso</h3>
       <p>Alcune ditte offrono "viaggi multipli" con altre case mobili dello stesso percorso. Se ti adatti a finestra di 1-3 settimane, la ditta può abbinare il tuo trasporto ad altri = ripartizione costi scorta su più clienti.</p>
 
-      <h3>4. Trasporto fuori orari di punta</h3>
-      <p>Notte (22-06) ha tariffe scorta inferiori del 10-15% rispetto a giorno (meno traffico = scorta lavora meno).</p>
+      <h3>4. Scelta del giorno e dell'ora</h3>
+      <p>Un viaggio fissato in un giorno vietato si rinvia. Controlla prima il <a href="/trasporto/eccezionale-permessi-scorte#le-finestre-orarie">calendario dei divieti 2027</a>: sono fuori tutte le domeniche, i festivi e alcuni venerdì e sabati. La notte c'è meno traffico, ma a richiesta costa di solito il 15-25% in più: fatti quotare entrambe le soluzioni.</p>
 
       <h2 id="esempi-concreti-di-calcolo-totale">Esempi concreti di calcolo totale</h2>
 
