@@ -60,9 +60,12 @@
     font-family: var(--font-sans);
     color: var(--color-ink-900);
     background-color: var(--color-paper);
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
 
   body {
@@ -137,6 +140,11 @@
     color: var(--color-forest-800);
     background-color: var(--color-linen-50);
   }
+  /* Telefono: celle più strette, così la maggior parte delle tabelle sta nello schermo */
+  @media (max-width: 639px) {
+    th, td { padding: 0.625rem 0.625rem; font-size: 0.9375rem; line-height: 1.45; hyphens: auto; }
+    th { font-size: 0.75rem; letter-spacing: 0.03em; }
+  }
 
   hr {
     @apply my-12;
@@ -154,7 +162,28 @@
 @layer components {
   .prose-article {
     @apply max-w-3xl mx-auto;
+    /* Dentro una griglia la colonna non deve allargarsi al contenuto più largo */
+    min-width: 0;
+    overflow-wrap: break-word;
   }
+
+  /* Tabelle: scorrono dentro il proprio riquadro, mai tutta la pagina.
+     Negli articoli MDX il riquadro lo aggiunge astro.config (rehypeTabelle);
+     nelle pagine .astro va scritto a mano attorno a ogni <table>. */
+  .table-scroll {
+    @apply my-6;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    /* ombra a destra e a sinistra solo quando c'è altro da scorrere */
+    background:
+      linear-gradient(to right, var(--color-paper) 30%, transparent) left center / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--color-paper) 30%, transparent) right center / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(20,26,17,0.16), transparent) left center / 0.75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(20,26,17,0.16), transparent) right center / 0.75rem 100% no-repeat scroll;
+  }
+  .table-scroll > table { margin: 0; }
+  .table-scroll th { background-color: color-mix(in srgb, var(--color-linen-50) 82%, transparent); }
 
   .prose-article > p {
     @apply text-lg;
@@ -181,7 +210,8 @@
 
   /* Bottoni: neutralità tipografica + accento brass per il primario */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 font-medium no-underline transition-all;
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 font-medium no-underline transition-all text-center;
+    text-wrap: balance;
     background-color: var(--color-forest-800);
     color: var(--color-paper);
     letter-spacing: 0.01em;
@@ -195,7 +225,8 @@
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 font-medium no-underline transition-all;
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 font-medium no-underline transition-all text-center;
+    text-wrap: balance;
     background-color: transparent;
     color: var(--color-forest-800);
     border: 1px solid var(--color-forest-800);
@@ -208,7 +239,8 @@
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 font-medium no-underline transition-all;
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 font-medium no-underline transition-all text-center;
+    text-wrap: balance;
     background-color: var(--color-brass-500);
     color: var(--color-forest-900);
     letter-spacing: 0.01em;

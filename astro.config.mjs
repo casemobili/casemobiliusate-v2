@@ -19,6 +19,28 @@ for (const f of fs.readdirSync(dir)) {
   if (data) dateArticoli.set(percorso, new Date(data).toISOString());
 }
 
+// Tabelle degli articoli: ognuna finisce in un riquadro che scorre da solo.
+// Senza, su telefono una tabella larga allarga tutta la pagina e il sito
+// scorre di lato (dicembre 2026: succedeva in una cinquantina di pagine).
+// Vale per le tabelle Markdown e per i <table> scritti a mano negli MDX,
+// quindi anche per gli articoli che il generatore pubblicherà in futuro.
+function rehypeTabelle() {
+  const tabella = (n) =>
+    (n.type === 'element' && n.tagName === 'table') ||
+    ((n.type === 'mdxJsxFlowElement' || n.type === 'mdxJsxTextElement') && n.name === 'table');
+  const visita = (nodo) => {
+    if (!Array.isArray(nodo.children)) return;
+    nodo.children = nodo.children.map((figlio) => {
+      if (tabella(figlio)) {
+        return { type: 'element', tagName: 'div', properties: { className: ['table-scroll'] }, children: [figlio] };
+      }
+      visita(figlio);
+      return figlio;
+    });
+  };
+  return (albero) => visita(albero);
+}
+
 export default defineConfig({
   site: 'https://www.casemobiliusate.com',
   trailingSlash: 'never',
@@ -32,6 +54,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+  },
+  markdown: {
+    rehypePlugins: [rehypeTabelle],
   },
   integrations: [
     mdx(),

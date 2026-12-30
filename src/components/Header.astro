@@ -9,8 +9,8 @@ function isActive(href: string) {
 ---
 
 <header class="sticky top-0 z-40 backdrop-blur bg-paper/90 border-b" style="border-color:var(--color-linen-200)">
-  <nav class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-6">
-    <a href="/" class="no-underline flex items-center gap-2.5" aria-label="CaseMobiliUsate.com, home">
+  <nav class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3 xl:gap-6">
+    <a href="/" class="no-underline flex items-center gap-2.5 shrink-0" aria-label="CaseMobiliUsate.com, home">
       <span class="inline-flex items-center justify-center" style="width:40px;height:40px">
         <svg width="40" height="40" viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <path d="M32 9.5 L58.5 18 H5.5 Z" fill="#1F2A1B"/>
@@ -33,19 +33,19 @@ function isActive(href: string) {
           <circle cx="44.8" cy="49" r="2.1" fill="#FAF7F0"/>
         </svg>
       </span>
-      <span class="hidden sm:flex flex-col leading-none">
+      <span class="flex flex-col leading-none">
         <span class="font-semibold text-lg" style="font-family:var(--font-display);color:var(--color-forest-800);letter-spacing:-0.01em">CaseMobiliUsate</span>
         <span class="text-xs uppercase tracking-widest mt-0.5" style="color:var(--color-brass-600);font-family:var(--font-sans)">.com</span>
       </span>
     </a>
 
-    <ul class="hidden lg:flex items-center gap-1 text-sm">
+    <ul class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-sm">
       {PILLARS.map((p) => (
         <li>
           <a
             href={`/${p.slug}`}
             class:list={[
-              'px-3 py-2 rounded-md no-underline transition-colors',
+              'px-2 xl:px-3 py-2 rounded-md no-underline transition-colors whitespace-nowrap',
               isActive(`/${p.slug}`) ? 'bg-forest-50 text-forest-800' : 'text-ink-700 hover:bg-linen-50',
             ]}
           >
@@ -55,10 +55,11 @@ function isActive(href: string) {
       ))}
     </ul>
 
-    <div class="flex items-center gap-2">
-      <a href="/community" class="hidden md:inline-flex btn-secondary text-sm py-2 px-4">Community</a>
-      <a href="/strumenti" class="hidden sm:inline-flex btn-primary text-sm py-2 px-4">Strumenti</a>
-      <button id="menu-toggle" class="lg:hidden p-2 -mr-2" aria-label="Apri menu">
+    <div class="flex items-center gap-2 shrink-0">
+      {/* Fra 1024 e 1279 px il menu completo occupa tutta la riga: Community resta nel piede. */}
+      <a href="/community" class="hidden md:inline-flex lg:hidden xl:inline-flex btn-secondary text-sm py-2 px-4 whitespace-nowrap">Community</a>
+      <a href="/strumenti" class="hidden sm:inline-flex btn-primary text-sm py-2 px-4 whitespace-nowrap">Strumenti</a>
+      <button id="menu-toggle" class="lg:hidden p-2.5 -mr-2.5" aria-label="Apri menu" aria-expanded="false" aria-controls="mobile-menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="3" y1="6" x2="21" y2="6"/>
           <line x1="3" y1="12" x2="21" y2="12"/>
@@ -84,5 +85,9 @@ function isActive(href: string) {
 <script>
   const btn = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
-  btn?.addEventListener('click', () => menu?.classList.toggle('hidden'));
+  btn?.addEventListener('click', () => {
+    const chiuso = menu?.classList.toggle('hidden');
+    btn.setAttribute('aria-expanded', chiuso ? 'false' : 'true');
+    btn.setAttribute('aria-label', chiuso ? 'Apri menu' : 'Chiudi menu');
+  });
 </script>
