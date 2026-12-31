@@ -34,7 +34,7 @@ const chiuse = campeggiData.areas.filter((a) => !a.preview).length;
 const totale = campeggiData.areas.length;
 ---
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<link rel="stylesheet" href="/vendor/leaflet-1.9.4/leaflet.css" />
 
 <section class="mc" aria-label="Mappa interattiva dei campeggi">
   <div class="mc-carta">
@@ -74,7 +74,7 @@ const totale = campeggiData.areas.length;
 </section>
 
 <script type="application/json" id="mc-dati" is:inline set:html={JSON.stringify(dati).replace(/</g, '\\u003c')} />
-<script is:inline defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script is:inline defer src="/vendor/leaflet-1.9.4/leaflet.js"></script>
 
 <script>
   interface Area {

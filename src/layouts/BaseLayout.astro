@@ -4,7 +4,6 @@ import Header from '~/components/Header.astro';
 import Footer from '~/components/Footer.astro';
 import SchemaOrganization from '~/components/SchemaOrganization.astro';
 import PillarHero from '~/components/PillarHero.astro';
-import CookieBanner from '~/components/CookieBanner.astro';
 import WebMcpTools from '~/components/WebMcpTools.astro';
 import { SITE } from '~/lib/site';
 import titoliSeo from '~/data/titoli-seo.json';
@@ -121,12 +120,14 @@ const ogImage = image.startsWith('http') ? image : `${SITE.url}${image}`;
       <slot />
     </main>
     <Footer />
-    <CookieBanner />
     <WebMcpTools />
 
     <script>
       // Movimento del sito. Le regole e i tempi stanno in fondo a src/styles/global.css.
       const radice = document.documentElement;
+
+      // Scelta sui cookie salvata dalle versioni precedenti: non serve più.
+      try { localStorage.removeItem('cmu_consent_v1'); } catch { /* archivio non disponibile */ }
 
       // Barra di lettura: dove il browser non lega le animazioni allo scorrimento, la muove questo ripiego.
       const barra = document.querySelector<HTMLElement>('.lettura-barra');
