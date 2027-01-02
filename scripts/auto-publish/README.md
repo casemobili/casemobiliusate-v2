@@ -56,7 +56,7 @@ Actions → Weekly auto-article generation → Run workflow, poi scegli:
 
 - **prova**: scrive l'articolo e lo mostra nel riepilogo, senza pubblicarlo (usa credito API);
 - **pubblica**: come l'uscita automatica;
-- **verifica-fonti**: riapre online le norme di `fatti-verificati.json` (gratis).
+- **verifica-fonti**: prova i controlli e riapre online le norme di `fatti-verificati.json` (gratis). Parte da sola a ogni push che cambia questi file.
 
 ## Esecuzione locale
 

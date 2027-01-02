@@ -10,7 +10,7 @@ name: Weekly auto-article generation
 #   pubblica       come l'uscita automatica
 #   prova          scrive l'articolo e lo mostra nel riepilogo, senza pubblicarlo
 #   verifica-fonti prova i controlli e riapre online le leggi di fatti-verificati.json,
-#                  senza usare Claude
+#                  senza usare Claude. Parte da sola quando cambiano questi file.
 #
 # IMPORTANTE: il repo GitHub ha tutto alla root (no sottocartella draft-site).
 # Tutti i path sono relativi alla root del repo.
@@ -18,6 +18,9 @@ name: Weekly auto-article generation
 on:
   schedule:
     - cron: '13 7 * * 1,4'
+  push:
+    branches: [main]
+    paths: ['scripts/auto-publish/**', '.github/workflows/weekly-article.yml']
   workflow_dispatch:
     inputs:
       modalita:
@@ -27,7 +30,7 @@ on:
         default: prova
 
 concurrency:
-  group: articoli
+  group: articoli-${{ github.event_name == 'push' && 'verifica' || 'uscita' }}
 
 jobs:
   generate-article:
@@ -36,7 +39,7 @@ jobs:
     permissions:
       contents: write
     env:
-      MODALITA: ${{ inputs.modalita || 'pubblica' }}
+      MODALITA: ${{ github.event_name == 'push' && 'verifica-fonti' || inputs.modalita || 'pubblica' }}
 
     steps:
       - name: Checkout repo
@@ -53,7 +56,8 @@ jobs:
         run: npm ci
 
       - name: Lettore dei PDF (le delibere regionali sono quasi tutte in PDF)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils || echo "pdftotext non installato: questa uscita non legge i PDF"
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils || echo "pdftotext non installato, questa uscita non legge i PDF"
 
       - name: Verifica delle fonti
         if: env.MODALITA == 'verifica-fonti'
