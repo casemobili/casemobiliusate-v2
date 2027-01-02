@@ -7,7 +7,7 @@ Ogni lunedì e giovedì alle 07:13 UTC il workflow `weekly-article.yml` prova a 
 3. **Fonti**: cerca online sui soli siti istituzionali ammessi, scarica ogni pagina, ne estrae i fatti e ritrova nel testo la frase che li sostiene. I fatti di `fatti-verificati.json` si riaprono online prima di usarli. Sotto i sei fatti verificati, o con meno di due da fonti ufficiali, rinuncia.
 4. **Scrittura**: solo con i fatti verificati, `regole-redazione.md` e `conoscenze-seo-geo.md`.
 5. **Controlli automatici** (`lib/controlli.mjs`): ogni cifra deve stare nei fatti, ogni link esterno deve essere una fonte verificata, ogni link interno deve esistere. Fermano anche nomi di rivenditori, numeri di sentenza, esperienze raccontate, trattini lunghi.
-6. **Revisione**: un revisore che non ha scritto il testo lo confronta con le fonti e propone correzioni puntuali. Dopo tre letture o passa o si rinuncia.
+6. **Revisione**: un revisore che non ha scritto il testo lo confronta con le fonti e propone correzioni puntuali. Bastano due letture se la seconda non trova errori gravi, altrimenti ce n'è una terza; poi o passa o si rinuncia.
 7. **Costruzione del sito**, `check-identita.mjs` (blocca), commit e push: Cloudflare Pages aggiorna il sito, poi parte la richiesta di indicizzazione.
 
 Il rapporto dell'ultima uscita è `last-article-report.json`: tema, fonti aperte, fatti scartati e perché, problemi trovati dal revisore, spesa.
@@ -71,7 +71,8 @@ Per un tema deciso a mano, metti in `last-research.json` un solo elemento in `al
 ## Modello e costi
 
 - Modello: `claude-opus-5-6` (variabile `ARTICLE_MODEL`, e `STATS_MODEL` per le statistiche). Richiede la conservazione dei dati per 30 giorni presso Anthropic. Se rifiuta una richiesta, l'API la passa da sola a un altro modello.
-- Spesa prevista: 1,5-3 $ per articolo, ricerche web comprese. Tetto di 4 $ per uscita (`TETTO_USD`): oltre, lo script si ferma e non pubblica.
+- Le richieste partono in differita (Message Batches API), a metà prezzo: la risposta di solito arriva entro un'ora, quindi un'uscita può durare qualche ora. Se una richiesta non arriva in un'ora si rifà subito a prezzo pieno. `DIFFERITA=0` le manda tutte subito.
+- Spesa prevista: 0,60-1,20 $ per articolo, ricerche web comprese (stima). Quella vera è in `last-article-report.json`, voce `spesa`. Tetto di 2 $ per uscita (`TETTO_USD`): oltre, lo script si ferma e non pubblica.
 - GitHub Actions: gratis, il repository è pubblico.
 
 ## Pausa

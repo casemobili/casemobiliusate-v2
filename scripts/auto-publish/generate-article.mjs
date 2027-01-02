@@ -133,7 +133,7 @@ async function raccogliFatti(tema, guide, archivio, nota) {
     nome: 'ricerca web',
     effort: 'medium',
     maxTokens: 16000,
-    strumenti: [RICERCA_WEB(6)],
+    strumenti: [RICERCA_WEB(4)],
     schema: ogg({
       norme: elenco(ogg({ urn: testo, articolo: testo, comma: testo })),
       documenti: elenco(ogg({ url: testo, titolo: testo, contiene: testo })),
@@ -247,7 +247,7 @@ ${vicine.map((g) => `<guida indirizzo="${g.url}">\n${testoGuida(g).slice(0, 5500
 async function scrivi(tema, base, guide, rimando = '') {
   const { dati } = await chiama({
     nome: 'scrittura',
-    effort: 'high',
+    effort: 'medium',
     maxTokens: 32000,
     sistema: `${leggi('regole-redazione.md')}\n\n${leggi('conoscenze-seo-geo.md')}`,
     schema: ogg({
@@ -285,7 +285,7 @@ Ogni cifra del testo deve trovarsi nei fatti verificati: uno script le confronta
 async function rivedi(articolo, base, esito, giro) {
   const { dati } = await chiama({
     nome: `revisione ${giro}`,
-    effort: 'high',
+    effort: giro === 1 ? 'high' : 'medium',
     maxTokens: 24000,
     sistema: leggi('regole-redazione.md'),
     schema: ogg({
@@ -371,8 +371,9 @@ async function lavora(tema, guide, archivio, nota) {
     if (r.verdetto === 'scarta') return { motivo: `scartato dal revisore: ${r.motivo}`, articolo };
     const ultima = giro === LETTURE;
     if (!esito.bloccanti.length && !gravi.length) return { articolo };
-    if (ultima && !esito.bloccanti.length && !alti.length) {
-      // Restano solo problemi medi: si esce se le correzioni entrano tutte e i controlli passano ancora.
+    if (giro > 1 && !esito.bloccanti.length && !alti.length) {
+      // Restano solo problemi medi: si esce se le correzioni entrano tutte e i controlli
+      // passano ancora. La terza lettura serve solo quando la seconda trova errori gravi.
       const fine = applica(articolo, gravi);
       const pulito = pulisci(fine.articolo);
       if (!fine.fallite.length && !controlla(pulito, contesto).bloccanti.length) return { articolo: pulito };

@@ -35,7 +35,8 @@ concurrency:
 jobs:
   generate-article:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Le richieste a Claude partono in differita, a metà prezzo: l'attesa può essere lunga.
+    timeout-minutes: 350
     permissions:
       contents: write
     env:

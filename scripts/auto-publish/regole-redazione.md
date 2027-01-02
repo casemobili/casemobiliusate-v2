@@ -60,6 +60,17 @@ Chi sceglie il tema, chi scrive e chi rivede lavorano con queste regole. Se una 
 - Da cinque a otto domande frequenti vere, diverse dai titoli: risposta di 40-60 parole, prima la risposta e poi la condizione, senza fatti nuovi rispetto al testo.
 - Chiudi con il passo successivo per il lettore, non con un riassunto.
 
+## Gli errori che si fanno più spesso
+
+Chi scrive li cerca nel proprio testo prima di consegnare, chi rivede li cerca per primi.
+
+- La prima frase e il riquadro in alto dicono solo ciò che un fatto dimostra. Se nessun fatto dice che una cosa esiste o è possibile, scrivi a quale condizione varrebbe.
+- Un limite si scrive intero ogni volta: testo, tabella, elenco dei passi e domande. Se la legge mette larghezza, altezza e massa, non ne basta una.
+- Testo, tabella e domande danno la stessa risposta alla stessa domanda. Se il testo dice di non versare la caparra, la domanda non spiega come versarla.
+- Di ogni obbligo e divieto si capisce a chi tocca: chi compra, chi vende, chi trasporta, il campeggio. «Se compri da privato» e «se sei un privato» sono cose diverse.
+- Se mandi il lettore a un ufficio, di' che cosa deve chiedere. Se una guida del sito risponde già, mandalo prima lì.
+- Casi diversi vogliono consigli diversi: niente elenco di casi con un solo consiglio in testa.
+
 ## Titolo e descrizione
 
 - Cinque persone su una leggono il titolo e non il testo: il titolo deve dire da solo che cosa si guadagna leggendo. Massimo 60 caratteri, parole cercate verso l'inizio, niente superlativi, niente giochi di parole, niente «definitiva».
