@@ -875,7 +875,9 @@ const fm = [
   .filter(Boolean)
   .join('\n');
 
-const mdx = `${fm}\n\n${p.body.trim()}\n`;
+// L'immagine è già la copertina: nel testo uscirebbe due volte.
+const corpoSenzaImmagini = p.body.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\n{3,}/g, '\n\n').trim();
+const mdx = `${fm}\n\n${corpoSenzaImmagini}\n`;
 
 // Immagine con i numeri principali (stessa impaginazione della pagina di ottobre 2026).
 const voci = (p.immagine.voci || []).slice(0, 6);
