@@ -1,10 +1,16 @@
 name: Weekly auto-article generation
 
-# Cron: lunedì e giovedì alle 07:13 UTC (09:13 ora italiana, off-peak per evitare collisioni con altri jobs).
-# Pubblica 1 articolo per uscita via Claude API → commit + push → Cloudflare Pages auto-deploy.
-# Una volta al mese (la prima uscita del mese) pubblica invece una pagina di statistiche
-# con schema Dataset (generate-stats.mjs). Se non trova abbastanza dati verificati,
-# ripiega sull'articolo normale e la pagina di statistiche ci riprova all'uscita dopo.
+# Cron: lunedì e giovedì alle 07:13 UTC (ora tranquilla per GitHub).
+# Cerca un tema, apre le fonti ufficiali online, scrive, controlla e pubblica un articolo
+# (commit + push, poi Cloudflare Pages aggiorna il sito da solo). Se il tema manca, le
+# fonti non bastano o la revisione non passa, non pubblica nulla e salva solo il rapporto.
+# Una volta al mese, se attivo in stats-themes.json, pubblica una pagina di statistiche.
+#
+# A mano, da Actions → Run workflow:
+#   pubblica       come l'uscita automatica
+#   prova          scrive l'articolo e lo mostra nel riepilogo, senza pubblicarlo
+#   verifica-fonti prova i controlli e riapre online le leggi di fatti-verificati.json,
+#                  senza usare Claude
 #
 # IMPORTANTE: il repo GitHub ha tutto alla root (no sottocartella draft-site).
 # Tutti i path sono relativi alla root del repo.
@@ -12,13 +18,25 @@ name: Weekly auto-article generation
 on:
   schedule:
     - cron: '13 7 * * 1,4'
-  workflow_dispatch: # esegui manualmente da GitHub UI
+  workflow_dispatch:
+    inputs:
+      modalita:
+        description: Che cosa fare
+        type: choice
+        options: [pubblica, prova, verifica-fonti]
+        default: prova
+
+concurrency:
+  group: articoli
 
 jobs:
   generate-article:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: write
+    env:
+      MODALITA: ${{ inputs.modalita || 'pubblica' }}
 
     steps:
       - name: Checkout repo
@@ -34,8 +52,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lettore dei PDF (le delibere regionali sono quasi tutte in PDF)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils || echo "pdftotext non installato: questa uscita non legge i PDF"
+
+      - name: Verifica delle fonti
+        if: env.MODALITA == 'verifica-fonti'
+        run: |
+          node scripts/auto-publish/prova-controlli.mjs
+          node --check scripts/auto-publish/generate-article.mjs
+          node scripts/auto-publish/verifica-fatti.mjs
+
       - name: Decide mode (statistiche una volta al mese)
         id: mode
+        if: env.MODALITA == 'pubblica'
         run: node scripts/auto-publish/choose-mode.mjs
 
       - name: Generate monthly statistics page
@@ -46,31 +75,55 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/auto-publish/generate-stats.mjs
 
-      - name: Run keyword research
-        if: steps.mode.outputs.mode != 'stats' || steps.stats.outcome != 'success'
+      - name: Raccolta delle ricerche su Google
+        if: env.MODALITA != 'verifica-fonti' && steps.stats.outcome != 'success'
         run: node scripts/auto-publish/keyword-research.mjs
 
       - name: Generate article via Claude API
-        if: steps.mode.outputs.mode != 'stats' || steps.stats.outcome != 'success'
+        id: articolo
+        if: env.MODALITA != 'verifica-fonti' && steps.stats.outcome != 'success'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DRY_RUN: ${{ env.MODALITA == 'prova' && '1' || '' }}
         run: node scripts/auto-publish/generate-article.mjs
 
+      - name: Mostra la prova
+        if: env.MODALITA == 'prova'
+        run: |
+          for f in prove-articolo/*; do
+            { echo "### $f"; echo '````'; cat "$f"; echo; echo '````'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: C'è qualcosa da pubblicare?
+        id: esito
+        if: env.MODALITA == 'pubblica'
+        run: |
+          if [ "${{ steps.stats.outcome }}" = "success" ] || [ "${{ steps.articolo.outputs.pubblicato }}" = "true" ]; then
+            echo "nuovo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "nuovo=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build site (validation)
+        if: steps.esito.outputs.nuovo == 'true'
         run: npm run build
 
       - name: Identity separation check (blocca se compaiono nomi estranei al progetto)
+        if: steps.esito.outputs.nuovo == 'true'
         run: node scripts/check-identita.mjs dist src/content
 
       - name: Run SEO ultimate audit
+        if: steps.esito.outputs.nuovo == 'true'
         run: node scripts/seo-ultimate-audit.mjs || echo "Audit warnings — non bloccanti"
 
       - name: Commit and push
         id: commit
+        if: steps.esito.outputs.nuovo == 'true'
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions (auto-publish)"
           git add src/content/articoli/*.mdx public/images/*.jpg scripts/auto-publish/last-research.json
+          git add scripts/auto-publish/last-article-report.json 2>/dev/null || true
           git add scripts/auto-publish/last-stats-report.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "Niente da committare"
@@ -84,8 +137,21 @@ jobs:
           Cloudflare Pages auto-deploy attivo.
 
           🤖 Generated with weekly-article GitHub Action"
+          git pull --rebase --autostash
           git push
           echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Salva il rapporto quando non esce nulla
+        if: steps.esito.outputs.nuovo == 'false'
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions (auto-publish)"
+          git add scripts/auto-publish/last-article-report.json
+          git add scripts/auto-publish/last-stats-report.json 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "[CF-Pages-Skip] auto: nessun articolo in questa uscita, rapporto aggiornato"
+          git pull --rebase --autostash
+          git push
 
       - name: Request indexing (IndexNow + Google)
         if: steps.commit.outputs.committed == 'true'

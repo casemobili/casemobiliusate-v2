@@ -1,27 +1,42 @@
-# Pipeline auto-publish settimanale
+# Articoli automatici
 
-Pipeline che ogni lunedì e giovedì alle 09:13 (ora italiana) pubblica un contenuto nuovo:
+Ogni lunedì e giovedì alle 07:13 UTC il workflow `weekly-article.yml` prova a pubblicare un articolo nuovo. Pubblica solo se il tema manca davvero al sito, se le fonti ufficiali lo sostengono e se la revisione passa. Altrimenti non esce nulla e resta il rapporto.
 
-1. **Modalità** — `choose-mode.mjs`: la prima uscita di ogni mese è una pagina di statistiche, le altre sono articoli
-2. **Keyword research** — fetch Google Suggest su 18 seed keyword + modificatori → 100+ candidati ranked
-3. **Article generation** — Claude API (claude-opus-4-5) con system prompt strutturato più `conoscenze-seo-geo.md`
-4. **Validation** — controllo Rank Math 90+ score (title, meta, body length, FAQ count, internal links)
-5. **Build + controlli** — Astro build, `check-identita.mjs` (blocca se compaiono nomi estranei al progetto), scripts/seo-ultimate-audit.mjs
-6. **Commit + push** — auto-commit, Cloudflare Pages deploy automatico
+1. **Ricerche** (`keyword-research.mjs`): raccoglie dai suggerimenti di Google le ricerche vere e toglie quelle già coperte.
+2. **Tema** (`generate-article.mjs`): confronta le ricerche con tutte le guide pubblicate e ne sceglie una a cui il sito non risponde, oppure nessuna.
+3. **Fonti**: cerca online sui soli siti istituzionali ammessi, scarica ogni pagina, ne estrae i fatti e ritrova nel testo la frase che li sostiene. I fatti di `fatti-verificati.json` si riaprono online prima di usarli. Sotto i sei fatti verificati, o con meno di due da fonti ufficiali, rinuncia.
+4. **Scrittura**: solo con i fatti verificati, `regole-redazione.md` e `conoscenze-seo-geo.md`.
+5. **Controlli automatici** (`lib/controlli.mjs`): ogni cifra deve stare nei fatti, ogni link esterno deve essere una fonte verificata, ogni link interno deve esistere. Fermano anche nomi di rivenditori, numeri di sentenza, esperienze raccontate, trattini lunghi.
+6. **Revisione**: un revisore che non ha scritto il testo lo confronta con le fonti e propone correzioni puntuali. Dopo tre letture o passa o si rinuncia.
+7. **Costruzione del sito**, `check-identita.mjs` (blocca), commit e push: Cloudflare Pages aggiorna il sito, poi parte la richiesta di indicizzazione.
 
-## Conoscenze SEO e GEO (`conoscenze-seo-geo.md`)
+Il rapporto dell'ultima uscita è `last-article-report.json`: tema, fonti aperte, fatti scartati e perché, problemi trovati dal revisore, spesa.
 
-Regole operative distillate dalle note di studio e dalle fonti ufficiali (Google Search Central e simili), una riga ciascuna con la fonte tra parentesi. Il generatore degli articoli le aggiunge al system prompt a ogni uscita; in caso di conflitto vince il system prompt. Si aggiornano una volta a settimana con un'attività pianificata, che verifica ogni regola nuova contro la fonte prima del commit. Il generatore delle statistiche non le usa: ha il proprio metodo.
+## I file che guidano la scrittura
+
+| File | Che cosa contiene | Chi lo usa |
+|---|---|---|
+| `regole-redazione.md` | voce, temi, struttura, regole sulle leggi, lingua, link | tema, scrittura, revisione |
+| `conoscenze-seo-geo.md` | regole SEO e GEO con la fonte fra parentesi | scrittura |
+| `fatti-verificati.json` | norme nazionali con la frase esatta e l'indirizzo della fonte | tema, scrittura, revisione |
+
+Si aggiornano una volta a settimana con un'attività pianificata. Per ricontrollare online tutte le norme, senza usare Claude:
+
+```bash
+node scripts/auto-publish/verifica-fatti.mjs
+```
+
+«cambiato» vuol dire che la pagina si apre ma la frase non c'è più: la norma va riletta e la voce corretta. Finché non lo è, il generatore la ignora da solo.
 
 ## Pagina di statistiche mensile (`generate-stats.mjs`)
 
 Una al mese, sul primo tema libero di `stats-themes.json`. Metodo dei linkable asset: titoli a domanda con la risposta subito, tabelle, immagine con i numeri, schema Dataset con licenza CC BY 4.0, link dagli articoli collegati.
 
-1. **Ricerca** — la ricerca web trova 8-14 documenti di enti pubblici e federazioni (senza aprirli).
-2. **Estrazione e verifica** — ogni documento si scarica e si legge da solo; un verificatore ostile, con il documento davanti, deve ritrovare la frase esatta di ogni numero e correggere la descrizione del dato (unità, totale, area, periodo).
-3. **Scrittura** — solo con i dati verificati; niente calcoli, classifiche su elenchi incompleti, osservazioni o consigli.
-4. **Controllo meccanico** — ogni numero del testo deve corrispondere a un dato verificato; link esterni solo agli URL esatti delle fonti di dominio ammesso.
-5. **Revisione del significato** — due revisori con compiti diversi; le correzioni le applica lo script, dal secondo giro solo togliendo frasi.
+1. **Ricerca**: la ricerca web trova 8-14 documenti di enti pubblici e federazioni (senza aprirli).
+2. **Estrazione e verifica**: ogni documento si scarica e si legge da solo; un verificatore ostile, con il documento davanti, deve ritrovare la frase esatta di ogni numero e correggere la descrizione del dato (unità, totale, area, periodo).
+3. **Scrittura**: solo con i dati verificati; niente calcoli, classifiche su elenchi incompleti, osservazioni o consigli.
+4. **Controllo meccanico**: ogni numero del testo deve corrispondere a un dato verificato; link esterni solo agli URL esatti delle fonti di dominio ammesso.
+5. **Revisione del significato**: due revisori con compiti diversi; le correzioni le applica lo script, dal secondo giro solo togliendo frasi.
 
 Se mancano dati verificati o i controlli non passano, lo script esce con codice 3 senza scrivere nulla: quell'uscita diventa un articolo normale e la pagina di statistiche ci riprova all'uscita successiva. Rapporto di ogni tentativo in `last-stats-report.json`. Prova senza pubblicare: `DRY_RUN=1 node scripts/auto-publish/generate-stats.mjs` (scrive in `stats-dry-run/`).
 
@@ -35,61 +50,34 @@ Se mancano dati verificati o i controlli non passano, lo script esce con codice 
 4. Secret: la tua API key Anthropic (https://console.anthropic.com/settings/keys)
 5. "Add secret"
 
-### 2. Verifica workflow attivo
+### 2. Uscite a mano
 
-1. Vai su https://github.com/casemobili/casemobiliusate-v2/actions/workflows/weekly-article.yml
-2. Click "Run workflow" per testarlo manualmente subito
-3. Verifica che esegua tutti i 7 step senza errori
+Actions → Weekly auto-article generation → Run workflow, poi scegli:
 
-## Esecuzione locale (testing)
+- **prova**: scrive l'articolo e lo mostra nel riepilogo, senza pubblicarlo (usa credito API);
+- **pubblica**: come l'uscita automatica;
+- **verifica-fonti**: riapre online le norme di `fatti-verificati.json` (gratis).
+
+## Esecuzione locale
 
 ```bash
-cd draft-site
-export ANTHROPIC_API_KEY="sk-ant-..."
+export ANTHROPIC_API_KEY="..."
 node scripts/auto-publish/keyword-research.mjs
-node scripts/auto-publish/generate-article.mjs
-npm run build
+DRY_RUN=1 node scripts/auto-publish/generate-article.mjs   # scrive in prove-articolo/
 ```
 
-## Costi mensili stimati
+Per un tema deciso a mano, metti in `last-research.json` un solo elemento in `allCandidates`: `{"allCandidates":[{"kw":"la ricerca","score":100}]}`.
 
-- Claude API claude-opus-4-5: ~$0.10-0.30 per articolo (con prompt caching)
-- 4 articoli/mese = ~$0.40-1.20/mese
-- GitHub Actions: gratis (entro i 2000 min/mese del piano free)
+## Modello e costi
 
-## Strategia SEO
+- Modello: `claude-opus-5-6` (variabile `ARTICLE_MODEL`, e `STATS_MODEL` per le statistiche). Richiede la conservazione dei dati per 30 giorni presso Anthropic. Se rifiuta una richiesta, l'API la passa da sola a un altro modello.
+- Spesa prevista: 1,5-3 $ per articolo, ricerche web comprese. Tetto di 4 $ per uscita (`TETTO_USD`): oltre, lo script si ferma e non pubblica.
+- GitHub Actions: gratis, il repository è pubblico.
 
-- **Targeting**: long-tail (3-4 parole) con keyword density score > 60
-- **Pillar mapping**: ogni keyword classificata automaticamente nel pillar pertinente
-- **Internal linking**: ogni articolo deve avere min 3 link a pillar/cluster correlati
-- **Schema markup**: BaseLayout aggiunge automatic Article + BreadcrumbList + FAQPage
-- **Validation**: articoli che falliscono Rank Math sono marcati `noindex: true` finché non vengono rivisti dal CMS
+## Pausa
 
-## Override / pause manuale
-
-- **Pausa temporanea**: vai su workflow page, click "..." → "Disable workflow"
-- **Genera articolo extra**: workflow_dispatch dalla UI GitHub (in qualsiasi giorno)
-- **Cambia frequenza**: edita `cron: '13 7 * * 1'` in `weekly-article.yml`
-  - Bisettimanale: `'13 7 * * 1,4'` (lun + gio)
-  - Bimestrale: `'13 7 1,15 * *'` (1 e 15 del mese)
-
-## Override keyword
-
-Se vuoi forzare un articolo su una keyword specifica invece dell'auto-research:
-
-```bash
-cat > scripts/auto-publish/last-research.json << EOF
-{
-  "week": "2026-05-08",
-  "chosenKeyword": "tua keyword qui",
-  "score": 100,
-  "slug": "tuo-slug-qui",
-  "pillar": "guide-acquisto",
-  "secondaryKeywords": ["sinonimo1", "sinonimo2"]
-}
-EOF
-node scripts/auto-publish/generate-article.mjs
-```
+- **Fermare**: pagina del workflow, «...», «Disable workflow».
+- **Cambiare i giorni**: riga `cron` in `weekly-article.yml`.
 
 ## Modifica articoli generati
 
@@ -98,29 +86,19 @@ Tutti gli articoli auto-generati finiscono in `src/content/articoli/<slug>.mdx`.
 - Editare titolo, body, FAQ, focus keyword, meta description
 - Aggiungere coverImage personalizzata (override del default og-default.jpg)
 - Linkare articoliCorrelati pertinenti
-- Cambiare `noindex: true → false` quando l'articolo è pronto per pubblicazione
-
-## Quality gates automatici
-
-Articoli auto-marcati `noindex: true` se falliscono validazione:
-- titolo < 30 o > 75 caratteri
-- meta < 120 o > 165 caratteri
-- body < 1200 parole
-- FAQ < 5
-- internal links < 3
 
 ## Indicizzazione automatica (request-indexing.mjs)
 
 Dopo ogni pubblicazione, il workflow notifica i motori di ricerca dell'URL nuovo (+ home).
 Due canali:
 
-### 1. IndexNow — attivo, nessun setup
+### 1. IndexNow: attivo, nessun setup
 Notifica Bing, Yandex, Seznam, Naver (e alcuni crawler AI). Funziona già.
 - Chiave: `c8f7e87cf88cb237a0269d17d8a74d24`
 - File di verifica: `public/c8f7e87cf88cb237a0269d17d8a74d24.txt` (servito su `https://www.casemobiliusate.com/<key>.txt`)
 - NON cancellare quel file: IndexNow verifica la proprietà del dominio leggendolo.
 
-### 2. Google Indexing API — opzionale, attivazione una-tantum
+### 2. Google Indexing API: opzionale, attivazione una-tantum
 È il canale che conta per Google. Si attiva da solo appena esiste il secret `GOOGLE_INDEXING_SA_KEY`.
 Setup (una volta sola, richiede Google Cloud + Search Console):
 

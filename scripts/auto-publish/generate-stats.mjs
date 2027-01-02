@@ -31,7 +31,7 @@ const articoliDir = path.join(projectRoot, 'src/content/articoli');
 const imagesDir = path.join(projectRoot, 'public/images');
 const reportFile = path.join(__dirname, 'last-stats-report.json');
 
-const MODEL = process.env.STATS_MODEL || 'claude-opus-4-5';
+const MODEL = process.env.STATS_MODEL || 'claude-opus-5-6';
 const MIN_DATI = 15;
 const MIN_FONTI = 3;
 const DRY_RUN = process.env.DRY_RUN === '1';
@@ -208,7 +208,7 @@ let documenti;
 try {
   const r = await conPausa({
     model: MODEL,
-    max_tokens: 8000,
+    max_tokens: 16000,
     tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 10 }],
     messages: [{ role: 'user', content: CERCA_DOCUMENTI }],
   });
@@ -227,7 +227,7 @@ async function apriConStrumento(url) {
   try {
     const r = await conPausa({
       model: MODEL,
-      max_tokens: 1000,
+      max_tokens: 3000,
       betas: ['web-fetch-2025-09-10'],
       tools: [{ type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 1, max_content_tokens: 80000 }],
       messages: [{ role: 'user', content: `Apri con lo strumento web_fetch questo indirizzo, poi rispondi soltanto FATTO.\n${url}` }],
@@ -282,7 +282,7 @@ for (const [i, info] of documenti.entries()) {
   try {
     const r = await anthropic.messages.create({
       model: MODEL,
-      max_tokens: 6000,
+      max_tokens: 14000,
       messages: [{ role: 'user', content: [documento, { type: 'text', text: ESTRAI(info) }] }],
     });
     dati = (jsonDa(testoFinale(r.content)).dati || [])
@@ -304,7 +304,7 @@ for (const [i, info] of documenti.entries()) {
   try {
     const r = await anthropic.messages.create({
       model: MODEL,
-      max_tokens: 6000,
+      max_tokens: 14000,
       messages: [
         {
           role: 'user',
@@ -621,7 +621,7 @@ async function revisioneSignificato() {
       anthropic.messages
         .create({
           model: MODEL,
-          max_tokens: 8000,
+          max_tokens: 16000,
           messages: [{ role: 'user', content: `Sei un fact-checker ostile: il tuo compito è trovare errori, non approvare.
 
 Questi sono gli UNICI dati verificati su cui la pagina può basarsi, ognuno con la frase originale della fonte:
@@ -751,7 +751,7 @@ async function rimisura() {
       if (t === 2) return; // ci pensa il controllo di struttura, che rinuncia
       const r = await anthropic.messages.create({
         model: MODEL,
-        max_tokens: 400,
+        max_tokens: 2000,
         messages: [{ role: 'user', content: `Riscrivi ${campo === 'titolo' ? 'il titolo' : 'la meta description'} di una pagina di statistiche: tra ${min} e ${max} caratteri, con le parole di "${tema.focusKeyword}" ${campo === 'titolo' ? "all'inizio" : 'nei primi 130 caratteri'}, in italiano corretto (con articoli e preposizioni, mai incollate sgrammaticate). Usa SOLO informazioni e numeri presenti in questo riassunto già verificato, senza aggiungere altro:\n${String(pagina.tldr).replace(/<[^>]+>/g, '')}\n\nVersione attuale (${v.length} caratteri): ${v}\n\nRispondi solo con il testo, senza virgolette.` }],
       });
       pagina[campo] = testoFinale(r.content).trim().replace(/^["«]|["»]$/g, '');

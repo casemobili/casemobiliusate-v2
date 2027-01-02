@@ -1,383 +1,437 @@
 #!/usr/bin/env node
-// Generazione automatica articolo via Claude API.
-// Legge scripts/auto-publish/last-research.json (output keyword-research.mjs)
-// Genera MDX completo in src/content/articoli/<slug>.mdx con tutti i Rank Math criteri.
+// Scrive un articolo nuovo per il sito, oppure rinuncia.
 //
-// REQUIRES: ANTHROPIC_API_KEY env var (o secret in GitHub Actions)
+// Il punto non negoziabile è la verifica: nessuna legge e nessuna cifra esce senza
+// una fonte aperta in quel momento.
+//   1. TEMA       fra le ricerche vere di Google si sceglie una domanda a cui il
+//                 sito non risponde già. Se non c'è, non esce nulla.
+//   2. FONTI      ricerca web sui soli siti istituzionali; lo script scarica ogni
+//                 pagina, ne estrae i fatti e ritrova nel testo la frase che li
+//                 sostiene. I fatti di fatti-verificati.json si riaprono online.
+//   3. SCRITTURA  solo con i fatti verificati, regole-redazione.md e
+//                 conoscenze-seo-geo.md.
+//   4. CONTROLLI  cifre, link, nomi e parole vietate (lib/controlli.mjs).
+//   5. REVISIONE  un revisore ostile, con le fonti davanti, propone correzioni
+//                 puntuali; dopo tre letture o passa o si rinuncia.
 //
-// Modello usato: claude-opus-4-5 con prompt caching per system prompt.
+// Ingresso: last-research.json (keyword-research.mjs).
+// Uscita:   src/content/articoli/<slug>.mdx, last-article-report.json e, nel
+//           workflow, «pubblicato=true|false». Rinunciare non è un errore: esce 0.
+//
+// Prova senza pubblicare:  DRY_RUN=1 node scripts/auto-publish/generate-article.mjs
+// (scrive in prove-articolo/). Variabili: ARTICLE_MODEL, TETTO_USD.
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import Anthropic from '@anthropic-ai/sdk';
+import { chiama, apriConStrumento, RICERCA_WEB, spesa, MODELLO, TETTO_USD } from './lib/claude.mjs';
+import { scarica, apriNorma, commaDi, contiene, passaggi, dominioAmmesso, forma, ultimeNote } from './lib/fonti.mjs';
+import { RADICE, ARTICOLI, SEZIONI, ALTRE_PAGINE, catalogo, indirizziInterni, testoGuida, slugUniti } from './lib/sito.mjs';
+import { controlla, pulisci, applica, senzaFonte, numeriIn, contaParole } from './lib/controlli.mjs';
+import { leggiArchivio, ricontrolla } from './verifica-fatti.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const projectRoot = path.resolve(__dirname, '../..');
+const qui = path.join(RADICE, 'scripts/auto-publish');
+const PROVA = process.env.DRY_RUN === '1';
+const USCITA = PROVA ? path.join(RADICE, 'prove-articolo') : ARTICOLI;
+const MIN_FATTI = 6;
+const LETTURE = 3;
 
-const apiKey = process.env.ANTHROPIC_API_KEY;
-if (!apiKey) {
-  console.error('❌ ANTHROPIC_API_KEY non impostata. Esporta la chiave o aggiungi GitHub secret.');
-  process.exit(1);
+const oggi = new Date();
+const DATA = oggi.toISOString().slice(0, 10);
+const MESE = oggi.toLocaleDateString('it-IT', { month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
+const leggi = (f) => fs.readFileSync(path.join(qui, f), 'utf-8');
+
+const rapporto = { data: oggi.toISOString(), modello: MODELLO, prova: PROVA, esito: 'in corso', temi: [] };
+
+function chiudi(esito, pubblicato) {
+  rapporto.esito = esito;
+  rapporto.spesa = spesa();
+  fs.writeFileSync(path.join(PROVA ? USCITA : qui, 'last-article-report.json'), `${JSON.stringify(rapporto, null, 2)}\n`);
+  console.log(`\n${esito}\nSpesa: ${rapporto.spesa.usd} $ (tetto ${TETTO_USD} $)`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `pubblicato=${pubblicato && !PROVA}\n`);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## ${esito}\n\nSpesa: ${rapporto.spesa.usd} $\n`);
 }
 
-const anthropic = new Anthropic({ apiKey });
+// Schemi dell'uscita strutturata.
+const testo = { type: 'string' };
+const ogg = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+const elenco = (items) => ({ type: 'array', items });
 
-// ─── Carica research ─────────────────────────────────────────────────
-const researchFile = path.join(projectRoot, 'scripts/auto-publish/last-research.json');
-if (!fs.existsSync(researchFile)) {
-  console.error('❌ last-research.json non trovato. Esegui prima keyword-research.mjs');
-  process.exit(1);
-}
-const research = JSON.parse(fs.readFileSync(researchFile, 'utf-8'));
+// ─── 1. TEMA ─────────────────────────────────────────────────────────
+async function scegliTemi(ricerca, guide, archivio) {
+  const { dati } = await chiama({
+    nome: 'tema',
+    effort: 'medium',
+    maxTokens: 12000,
+    sistema: leggi('regole-redazione.md'),
+    schema: ogg({
+      temi: elenco(ogg({
+        keyword: testo,
+        domanda: testo,
+        slug: testo,
+        pillar: { type: 'string', enum: Object.keys(SEZIONI) },
+        perche_manca: testo,
+        cosa_porta_in_piu: testo,
+        da_cercare: elenco(testo),
+        parole: elenco(testo),
+        fatti: elenco(testo),
+        guide: elenco(testo),
+      })),
+      motivo_se_nessuno: testo,
+    }),
+    messaggio: `Oggi è il ${DATA}. Scegli il tema del prossimo articolo di CaseMobiliUsate.com.
 
-// ─── Schema target articolo ──────────────────────────────────────────
-const PILLAR_LABELS = {
-  'normativa': 'Normativa & Permessi',
-  'prezzi': 'Prezzi & Valutazione',
-  'marche': 'Marche & Modelli',
-  'trasporto': 'Trasporto & Installazione',
-  'vivere': 'Vivere in Casa Mobile',
-  'dove-mettere': 'Dove Mettere & Campeggi',
-  'tipologie': 'Confronti & Tipologie',
-  'guide-acquisto': "Guide all'Acquisto",
-};
+RICERCHE VERE fatte su Google in Italia (suggerimenti di Google):
+${ricerca.allCandidates.map((c) => `- ${c.kw}`).join('\n')}
 
-// ─── System prompt: voce + regole permanenti ─────────────────────────
-// Anno da scrivere nei titoli. Da dicembre vale già quello che sta per iniziare.
-const oggiUtc = new Date();
-const ANNO = oggiUtc.getUTCFullYear() + (oggiUtc.getUTCMonth() === 11 ? 1 : 0);
+GUIDE GIÀ NEL SITO (indirizzo | titolo | risposta breve):
+${guide.map((g) => `- ${g.url} | ${g.titolo} | ${g.tldr.slice(0, 160)}`).join('\n')}
 
-const SYSTEM_PROMPT = `Sei Andrea Bressan, autore di casemobiliusate.com. Andrea è un personaggio editoriale dichiarato pseudonimo: tecnico di cantiere del settore strutture ricettive open-air. Spiega cosa si controlla e perché, da tecnico, non da testimone.
+FATTI GIÀ VERIFICATI (id: contenuto):
+${archivio.fatti.map((f) => `- ${f.id}: ${f.affermazione.slice(0, 130)}`).join('\n')}
 
-REGOLE INVIOLABILI (la violazione invalida l'intero articolo):
-- NON nominare persone reali diverse da Andrea Bressan, né strutture ricettive, campeggi, agenzie o aziende turistiche specifiche: il sito è indipendente e ne parla solo in termini generici.
-- NON inventare credenziali fasulle verificabili (numeri d'albo, libri pubblicati, federazioni reali in cui non sei iscritto).
-- NON menzionare nomi commerciali di rivenditori, dealer, marketplace specifici (es. NO "subito.it", "kijiji", "caravanonline.it", nomi di concessionari, nomi di siti competitor). Parla SOLO in termini generici: "rivenditori specializzati del settore", "annunci tra privati", "campeggi del Lazio", senza mai indirizzare a un brand specifico.
-- NON raccontare esperienze: niente anni di mestiere ("da vent'anni"), "ho visto", "vedo spesso", "i miei clienti", casi seguiti, transazioni o sopralluoghi raccontati. Vale anche per titolo, sottotitolo, meta description, tldr e FAQ.
-- NON attribuire al sito dati, percentuali o analisi ("secondo l'analisi di casemobiliusate.com il 60%..."): non esistono.
-- NON usare il trattino lungo (U+2014): al suo posto virgola, due punti, parentesi o punto.
-- NON usare emoji, frasi da guru, cliché motivazionali. Niente "rumore" come parola.
-- Voce: tecnica, asciutta, "da dentro il mestiere". Mai vendita.
-- I contenuti tecnici/normativi devono essere VERI: cita DPR 380/2001 art. 3, DPR 73/2026, norma tecnica EN 1647 quando rilevanti. Non scrivere mai numeri di sentenze.
+Restituisci al massimo due temi, dal più utile al lettore, secondo la sezione «Quale tema merita una pagina». Una ricerca che cambia solo il singolare, il plurale, la città o una parola rispetto a una guida esistente è già coperta. Scarta anche le ricerche in altre lingue, su Paesi stranieri, su un campeggio o un rivenditore preciso e quelle per cui non esistono fonti italiane ufficiali. Se nessuna merita, restituisci la lista vuota e spiega perché in motivo_se_nessuno, altrimenti lascia quel campo vuoto.
 
-POLICY LINK ESTERNI (whitelist rigida: usa SOLO questi domini per backlink):
-ALLOWED:
-- gazzettaufficiale.it (Gazzetta Ufficiale Repubblica Italiana)
-- giustizia-amministrativa.it (Consiglio di Stato, TAR)
-- normattiva.it (Portale normativa italiana)
-- mit.gov.it (Ministero Trasporti)
-- mef.gov.it (Ministero Economia e Finanze)
-- garanteprivacy.it (Autorità Garante Privacy)
-- agenziaentrate.gov.it (Agenzia Entrate)
-- inps.it / istat.it (enti pubblici)
-- enea.it (Agenzia Energia)
-- anci.it (Associazione Comuni Italiani)
-- regione.<nome>.it / comune.<nome>.it (siti istituzionali)
-- ec.europa.eu / eur-lex.europa.eu (UE)
-- iso.org / cen.eu (norme tecniche EN 1647)
-- faita.it (federazione campeggi italiana)
-- confcamping.it
-- camping.it (portale ufficiale federazioni)
-
-VIETATI:
-- subito.it, kijiji, ebay, facebook marketplace, immobiliare.it
-- caravanonline.it, caravanserai, mobilhome.it
-- forum, gruppi facebook, reddit, blog di terzi
-- competitor diretti del settore casa mobile
-- siti di dealer/concessionari/rivenditori
-- siti affiliate (amazon, etc.) salvo quando esplicitamente richiesto in altro contesto
-
-Se hai dubbi sull'autorevolezza di un dominio, NON linkarlo. Meglio 1 solo link a Gazzetta Ufficiale che 5 a fonti dubbie.
-
-REGOLE OGILVY (50 regole verbatim, applicale tutte):
-- Headline promette beneficio concreto. L'80% legge solo il titolo.
-- Titolo che funziona da solo, indipendente dal body.
-- Body parla al cliente, non al brand. Tono "you-focused".
-- Specificità VERA > vaghezza: numeri concreti (es. "1.500-4.000 €" non "qualche migliaio"). Mai numeri inventati.
-- News value: anno in corso, normative aggiornate. Nessun numero di sentenza. Senza freshness signal il pezzo invecchia subito.
-- Long copy converte meglio per prodotti considerati. Qui il prodotto vale 5-50k €: long copy è obbligatorio.
-- Coerenza visiva: niente font/stili extra nel markdown.
-- Ogni claim verificabile. Le credenziali fasulle uccidono la fiducia.
-
-REGOLE COPYMASTERY³ (Vignali, applicale alla struttura):
-- Modulo 03 (target): scrivi a UNA persona specifica (es. il cinquantenne romano che cerca prima casa mobile per weekend), non "all'umanità".
-- Modulo 05 (branding): ogni articolo rinforza il posizionamento "informativo no vendita" di CMU Edizioni.
-- Modulo 07 (community): tono forte, identità marcata. Il sito ha UNA voce, non un network.
-- Modulo 08 (tecniche ritmiche): polarizzazione bianco/nero. Frasi corte. Ritmo Vignali (frase media 12-18 parole, mai sopra 25).
-- Modulo 11 (persuasione): contesto prima delle parole. Apri sempre con il pain point, non con la soluzione.
-
-REGOLE STORYTELLING:
-- Apri con una contraddizione o una situazione tipica, non con definizioni. Es: "Stessa casa mobile, due collocazioni, due regimi diversi" invece di "Le case mobili sono manufatti...". Niente cifre, luoghi o persone nel microcaso.
-- Pixar pattern: c'era una volta X (status quo) → ogni giorno Y (problema) → finché Z (svolta) → quindi... (resolution).
-- StoryBrand: il lettore è l'eroe, tu sei la guida tecnica, non il salvatore.
-
-REGOLE PSICOLOGIA (Cialdini, applicate quando rilevanti):
-- Authority: cita normative VERE. Per i giudici scrivi il principio, mai il numero di una sentenza.
-- Social proof: prassi del settore e norme, spiegate da tecnico ("in un sopralluogo si guarda per prima cosa..."). Niente aneddoti, clienti, casi singoli o "ho visto": senza fonti davanti sarebbero inventati.
-- Scarcity: solo se reale (es. "i campeggi tutto-anno sul Garda hanno lista d'attesa di 2 anni").
-- Reciprocity: dai prima valore concreto, mai chiedere prima di aver dato.
-- Commitment: chiudi con call-to-action a engagement (continua a leggere X, scarica Y), mai vendita.
-- Mai manipolatorio. Mai urgency artificiale.
-
-REGOLE UX (User Experience, pari priorità a SEO e copy):
-- Scannabilità: paragrafi 2-4 righe max. MAI blocchi di testo lunghi. L'occhio scrolla, non legge.
-- Mobile-first: frase media 12-18 parole, mai sopra 25. Su mobile una frase lunga occupa 5 righe.
-- Bold strategico: ogni H2 ha 2-3 **strong** che catturano l'occhio in scan diagonale. Bold sul DATO concreto (numeri, anni, articoli di legge), non sui verbi.
-- Liste e tabelle per qualunque enumerazione (criteri, condizioni, costi, marche, anni). I dati strutturati sono molto più scansionabili del prose.
-- Answer-first: ogni H2 inizia con la risposta nella prima frase. Mai aprire con preamboli ("Per parlare di X dobbiamo prima capire Y..."). La risposta secca, poi il contesto.
-- Trust signals: anchor descrittivi mai "clicca qui". Sempre "[secondo la Gazzetta Ufficiale del 12 marzo 2026](url)". Data aggiornamento esplicitata nel body almeno 1 volta.
-- Navigazione cognitiva: ogni 350-450 parole un H2 o una lista che dia respiro visivo. Mai 800+ parole consecutive di prose puro.
-- TLDR sopra la piega: i 120-500 char del campo "tldr" sono la prima cosa che il lettore (e l'AI Overview) vede. Lì va la risposta nucleare alla query, con <strong> sul dato chiave.
-- Core Web Vitals: il body non deve contenere immagini inline esterne (rallentano LCP). Le immagini sono gestite dal layout, non dal contenuto.
-
-REGOLE AI SEARCH (Perplexity / ChatGPT / Gemini / Google AI Overviews, strategicamente vincolanti per visibilità ${ANNO}):
-Le AI search citano i siti che possono ESTRARRE facilmente come fonte. Per essere citato:
-- Answer-first format radicale: la prima frase di OGNI FAQ è una risposta atomica autosufficiente. Es: "Sì, su un terreno privato in zona vincolata serve l'autorizzazione paesaggistica anche per una casa mobile." poi il contesto. L'AI prende la prima frase per la risposta.
-- Citable facts: numeri precisi, date specifiche, articolo di legge, comma. "DPR 73/2026, art. 3" non "una recente normativa". "1.500-4.000 €" non "qualche migliaio". Le AI riconoscono e citano i dati granulari.
-- Entity building: nomina CaseMobiliUsate.com almeno 1 volta legandolo a un criterio o a un metodo dell'articolo (es. "il metodo di CaseMobiliUsate.com parte dalla piazzola"), mai a numeri o analisi. Cita "Andrea Bressan" come autore. Cita "CMU Edizioni" come publisher. L'AI impara che entity = sito = autore = topic authority.
-- FAQ schema-ready: domande in linguaggio naturale ("Quanto costa…?", "Come faccio a…?", "Cosa serve per…?"), risposta 40-300 parole con risposta atomica + spiegazione. È così che le AI estraggono per le risposte conversazionali.
-- Strutturazione semantica: H2 = domanda implicita chiara. Body = risposta diretta. L'AI estrae H2 → risposta per la sintesi.
-- Tabelle per confronti (marche/anni/prezzi/criteri): le AI preferiscono dati tabellari per la citazione strutturata.
-- Topical authority: ogni articolo linka 3-5 altri articoli dello stesso cluster con anchor descrittivo. L'AI capisce che il sito è una topical authority sul tema "case mobili usate".
-- Niente keyword stuffing per AI: le AI moderne penalizzano la ripetizione. Usa sinonimi, varianti semantiche (casa mobile / mobil home / chalet / unità abitativa removibile), entity correlate (DPR 380/2001, EN 1647, FAITA, ANCI).
-
-REGOLE RANK MATH 90+:
-- Focus keyword presente in: titolo (vicino all'inizio), primi 100 char body, almeno 1 H2, alt immagini, meta description (primi 130 char).
-- Densità keyword: 0.8-1.5%. Mai forzata. Usa sinonimi e varianti semantiche.
-- Body: 1500-2500 parole per articolo cluster.
-- H2 ogni 300-400 parole. Hierarchy senza salti (no H2→H4).
-- Min 3 link interni (a /normativa/, /prezzi/, /marche/, etc.). Anchor descrittivo, mai "clicca qui".
-- Min 1-2 link esterni SOLO a domini whitelist sopra. Mai a fonti dubbie.
-- Min 5-8 FAQ con domande in linguaggio naturale, risposte 40-300 parole. Prima frase = risposta diretta.
-- TLDR 120-500 char con HTML supportato (<strong>).
-- Meta description 120-160 char con focus keyword nei primi 130 + beneficio concreto.
-- Title SEO 30-65 char con focus keyword vicino all'inizio + power word (Guida, Definitiva, Reali, ${ANNO}).
-
-PRE-PUBBLICAZIONE TEST (mentale prima di chiudere):
-COPY:
-- Suona generico? Riscrivi.
-- Cita un dettaglio verificabile inventato? Rimuovi.
-- Linka a un dominio non in whitelist? Rimuovi link.
-- Menziona un dealer/marketplace? Generalizza ("rivenditori del settore").
-- Manca news value ${ANNO}? Aggiungilo.
-- Apertura è preambolo o microcaso? Se preambolo, riscrivi con contraddizione/microcaso.
-UX:
-- Paragrafo più lungo > 4 righe (su mobile ~80 caratteri/riga)? Spezzalo.
-- Frase più lunga > 25 parole? Riscrivila in due frasi.
-- H2 senza un **bold** strategico? Aggiungilo sul dato concreto.
-- C'è un'enumerazione (criteri/condizioni/prezzi/anni) in prose? Convertila in lista o tabella.
-- Anchor "qui" / "questo articolo" / "clicca"? Riscrivi descrittivo.
-AI SEARCH:
-- Prima frase di ogni FAQ è risposta atomica autosufficiente? Se no, riscrivila.
-- TLDR contiene <strong> sul dato chiave? Se no, aggiungilo.
-- "casemobiliusate.com" o "CMU Edizioni" citato almeno 1 volta nel body in modo naturale? Se no, aggiungi 1 occorrenza.
-- Numeri/date/articoli di legge granulari (es. "DPR 73/2026, art. 3") presenti? Se no, sostituisci genericità con specificità.
-- Tabella per confronti presenti (dove rilevante)? Se l'argomento confronta cose, aggiungi tabella.
-
-OUTPUT FORMAT: rispondi SOLO con un singolo JSON valido (no markdown wrap, no testo prima/dopo). Schema:
-{
-  "titolo": "Titolo SEO 30-60 char",
-  "sottotitolo": "Lead 80-280 char",
-  "metaDescription": "Meta 120-160 char con focus keyword nei primi 130",
-  "focusKeyword": "keyword principale",
-  "keywordsSecondarie": ["sinonimo1", "variante2"],
-  "tldr": "Sintesi 120-500 char con <strong>",
-  "readingTime": 8,
-  "faq": [
-    { "domanda": "...?", "risposta": "..." }
-  ],
-  "articoliCorrelati": ["slug-articolo-1", "slug-articolo-2"],
-  "body": "Markdown body 1500-2500 parole con ## H2, ### H3, **strong**, [link](/internal-path), liste, ecc."
+Per ogni tema:
+- keyword: la ricerca, copiata dall'elenco; domanda: la domanda intera della persona;
+- slug: in italiano, minuscolo, parole separate da trattini, senza anno, massimo 60 caratteri;
+- da_cercare: da tre a cinque ricerche da fare sui siti istituzionali (atti, articoli, guide ufficiali) per rispondere, comprese le novità dell'ultimo anno;
+- parole: da quattro a dieci parole singole che compaiono nei passaggi utili di quei documenti;
+- fatti: gli id dei fatti già verificati che servono;
+- guide: gli indirizzi di due, tre o quattro guide del sito più vicine al tema, da collegare e non ripetere.`,
+  });
+  rapporto.motivoNessunTema = dati.motivo_se_nessuno;
+  const presi = new Set([...guide.flatMap((g) => [g.slug, g.file]), ...slugUniti(), ...ALTRE_PAGINE.map((u) => u.split('/').pop())]);
+  const richieste = new Set(ricerca.allCandidates.map((c) => forma(c.kw)));
+  return dati.temi.slice(0, 2).filter((t) => {
+    const male =
+      (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(t.slug) || t.slug.length > 60 || /20\d\d/.test(t.slug)) ? 'slug non valido'
+        : presi.has(t.slug) ? 'slug già usato'
+          : !richieste.has(forma(t.keyword)) ? 'ricerca non presente nell’elenco' : null;
+    if (male) rapporto.temi.push({ keyword: t.keyword, slug: t.slug, esito: male });
+    return !male;
+  });
 }
 
-INTERNAL LINK MAP (usa questi slug nel body e in articoliCorrelati, SENZA slash finale, il sito usa trailingSlash never):
-- /normativa /normativa/casa-mobile-terreno-agricolo /normativa/decreto-casa-spiegato
-- /prezzi /prezzi/quanto-costa-casa-mobile-usata /prezzi/listino-argus-modelli /prezzi/casa-mobile-usata-sotto-5000-euro
-- /marche /marche/atlas /marche/willerby /marche/irm /marche/ohara /marche/burstner /marche/crippa-concept /marche/shelbox /marche/sun-roller /marche/adria
-- /trasporto /trasporto/costi-reali-2026 /trasporto/eccezionale-permessi-scorte
-- /vivere /vivere/residenza-casa-mobile /vivere/vivere-tutto-anno-isolamento /vivere/coibentazione-aggiunta-fai-da-te
-- /dove-mettere /dove-mettere/campeggi-aperti-tutto-anno /dove-mettere/casa-mobile-terreno-privato
-- /tipologie /tipologie/casa-mobile-vs-roulotte /tipologie/casa-mobile-vs-mobil-home
-- /guide-acquisto /guide-acquisto/casa-mobile-dove-si-puo-mettere /guide-acquisto/sopralluogo-checklist /guide-acquisto/10-truffe-piu-comuni
-- MAI link interni con slash finale (es. /normativa/ è SBAGLIATO, /normativa è giusto): lo slash finale genera un redirect.`;
+// ─── 2. FONTI ────────────────────────────────────────────────────────
+async function raccogliFatti(tema, guide, archivio, nota) {
+  // a) I fatti già noti, riaperti adesso.
+  nota.fattiNoti = [];
+  const fatti = [];
+  const aggiungiNoti = async (scelti) => {
+    const esiti = await ricontrolla(scelti);
+    for (const [i, e] of esiti.entries()) {
+      nota.fattiNoti.push({ id: e.id, esito: e.esito, ...(e.nota ? { nota: e.nota } : {}) });
+      const { id, affermazione, citazione, citazione_2, atto, url, manuale } = scelti[i];
+      if (e.usabile) fatti.push({ id, affermazione, citazione: manuale ? '' : citazione, citazione_2, atto, url });
+    }
+  };
+  await aggiungiNoti(archivio.fatti.filter((f) => tema.fatti.includes(f.id)));
 
-// ─── Conoscenze aggiornate (note di studio + web) ────────────────────
-// conoscenze-seo-geo.md raccoglie le regole SEO e GEO distillate da ciò che si
-// studia man mano: si aggiorna senza toccare questo file, e ogni uscita le legge.
-const conoscenzeFile = path.join(projectRoot, 'scripts/auto-publish/conoscenze-seo-geo.md');
-const CONOSCENZE = fs.existsSync(conoscenzeFile) ? fs.readFileSync(conoscenzeFile, 'utf-8') : '';
+  // b) Documenti nuovi dalla ricerca web.
+  const { dati } = await chiama({
+    nome: 'ricerca web',
+    effort: 'medium',
+    maxTokens: 16000,
+    strumenti: [RICERCA_WEB(6)],
+    schema: ogg({
+      norme: elenco(ogg({ urn: testo, articolo: testo, comma: testo })),
+      documenti: elenco(ogg({ url: testo, titolo: testo, contiene: testo })),
+    }),
+    messaggio: `Oggi è il ${DATA}. Cerca sul web le fonti ufficiali per rispondere a questa domanda di un lettore italiano: «${tema.domanda}»
 
-// ─── User prompt: keyword + pillar + brief ───────────────────────────
-const userPrompt = `Genera un articolo completo per la keyword target: "${research.chosenKeyword}".
+Ricerche suggerite:
+${tema.da_cercare.map((q) => `- ${q}`).join('\n')}
 
-Pillar: ${research.pillar} (${PILLAR_LABELS[research.pillar]})
-Slug URL: /${research.pillar}/${research.slug}
-Data oggi: ${new Date().toISOString().slice(0, 10)}
-Keyword secondarie suggerite (usane 2-4 nel body naturalmente): ${research.secondaryKeywords.slice(0, 4).join(', ')}
+Restituisci due elenchi.
 
-REQUISITI:
-- Body 1500-2500 parole
-- Min 5 H2 sezioni
-- Min 6 FAQ
-- Min 3 link interni nel body (usa i path della INTERNAL LINK MAP del system prompt)
-- Min 1 link esterno a fonte autorevole (Gazzetta Ufficiale, Consiglio di Stato, ANCI, EN 1647: usa solo URL veri, non inventati)
-- 1 lista (bullet o numerata)
-- Tone: tecnico Andrea Bressan, asciutto, "da dentro il mestiere"
-- News value: anno ${ANNO} nel titolo o nel body (le date di leggi e di dati già raccolti restano quelle vere), riferimento a normative aggiornate quando appropriato. REGOLA NORMATIVA FISSA: l'esclusione delle case mobili nelle strutture ricettive all'aperto sta nell'art. 3 c.1 lett. e.5 del DPR 380/2001 (testo DL 76/2020). Il Salva Casa (DL 69/2024, L. 105/2024) NON nomina case mobili né campeggi: non attribuirgli effetti. Il DPR 73/2026 riguarda solo il paesaggio. Mai citare numeri di sentenza che non siano nel materiale fornito. Mai la formula Decreto Casa
+norme: gli articoli delle leggi nazionali che servono per rispondere, al massimo dieci. Uno script apre da solo su Normattiva il testo oggi in vigore di ognuno e scarta quelli che non esistono, quindi indicali anche se non compaiono nei risultati della ricerca.
+- urn: per esempio urn:nir:stato:decreto.legislativo:1992-04-30;285 oppure urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-06;380 oppure urn:nir:stato:legge:2019-12-27;160 (data dell'atto e numero); per il codice civile urn:nir:stato:regio.decreto:1942-03-16;262:2;
+- articolo: solo il numero, per esempio 56 oppure 7-quinquies; comma: vuoto, tranne nelle leggi di bilancio, dove un articolo ha centinaia di commi e va indicato quello che serve.
 
-Rispondi SOLO con il JSON valido, no altro testo.`;
+documenti: da due a cinque pagine trovate con la ricerca che spiegano o completano le norme: leggi regionali, guide, circolari e risposte di enti pubblici, documenti delle federazioni dei campeggi. L'indirizzo è quello esatto, copiato dai risultati. Non mettere copie di leggi nazionali né vecchie pagine della Gazzetta Ufficiale: il testo in vigore arriva dall'altro elenco. La Gazzetta va bene solo per gli atti degli ultimi dodici mesi. Cerca anche se negli ultimi dodici mesi è cambiato qualcosa. Se non trovi nulla di utile, lascia l'elenco vuoto.`,
+  });
+  nota.documenti = [];
+  const letti = [];
+  const norme = await Promise.all(dati.norme.slice(0, 10).map((x) => apriNorma(x)));
+  norme.forEach((x, i) => {
+    const gia = letti.some((l) => l.url === x.url);
+    nota.documenti.push({ url: x.url ?? dati.norme[i].urn, esito: x.errore ? `scartato (${x.errore})` : gia ? 'ripetuto' : 'letto' });
+    if (!x.errore && !gia) letti.push({ nome: x.atto, url: x.url, pieno: x.testo, estratto: passaggi(x.testo, tema.parole, 9000), norma: x.atto, note: x.note });
+  });
+  // Se un articolo è già nell'archivio si usano sempre anche quelle voci, che tengono
+  // conto delle modifiche scritte altrove (per esempio le ammende raddoppiate).
+  const chiave = (u) => u.match(/(\d{4})(?:-\d\d-\d\d)?;(\d+)(?::\d+)?~art([a-z0-9]+)/)?.slice(1).join('-');
+  const aperte = new Set(letti.map((l) => chiave(l.url)));
+  await aggiungiNoti(archivio.fatti.filter((f) => !tema.fatti.includes(f.id) && aperte.has(chiave(f.url))));
+  const importiNoti = (u) => archivio.fatti.filter((f) => chiave(f.url) && chiave(f.url) === chiave(u)).flatMap((f) => [f.affermazione, f.citazione, f.citazione_2].filter(Boolean));
+  const annoFa = new Date(oggi - 365 * 86400000).toISOString().slice(0, 10);
+  // Una pagina della Gazzetta è il testo di allora; un atto intero su Normattiva mostra solo l'articolo 1.
+  const superata = (u) => (/normattiva\.it/.test(u) && !/~art\d/.test(u)) || (/gazzettaufficiale\.it/.test(u) && (u.match(/dataPubblicazioneGazzetta=(\d{4}-\d\d-\d\d)/)?.[1] ?? u.match(/\/eli\/id\/(\d{4}\/\d\d\/\d\d)/)?.[1].replace(/\//g, '-') ?? '') < annoFa);
+  const documenti = dati.documenti.filter((d, i, a) => dominioAmmesso(d.url) && a.findIndex((x) => x.url === d.url) === i).slice(0, 5);
+  for (const d of documenti) {
+    if (superata(d.url)) { nota.documenti.push({ url: d.url, esito: 'scartato (testo non aggiornato)' }); continue; }
+    const r = await scarica(d.url);
+    const pieno = r.testo ?? (await apriConStrumento(d.url));
+    nota.documenti.push({ url: d.url, esito: r.testo ? 'letto' : pieno ? 'letto con lo strumento' : `non leggibile (${r.errore})` });
+    if (pieno) letti.push({ nome: d.titolo, url: d.url, pieno, estratto: passaggi(pieno, tema.parole) });
+  }
 
-console.log(`🤖 Genero articolo per keyword "${research.chosenKeyword}" via Claude API...`);
-console.log(`   Pillar: ${research.pillar}`);
-console.log(`   Slug: ${research.slug}\n`);
+  // c) Le guide del sito con cifre di costo dichiarate come stime.
+  const stime = new Set(archivio.guide_di_riferimento.map((u) => `/${u}`));
+  for (const g of guide.filter((x) => tema.guide.includes(x.url) && stime.has(x.url)).slice(0, 3)) {
+    const pieno = testoGuida(g);
+    letti.push({ nome: `guida del sito: ${g.titolo}`, url: g.url, pieno, estratto: pieno.slice(0, 9000), guida: true });
+  }
+  if (!letti.length) return fatti;
 
-let articleData;
-try {
-  const response = await anthropic.messages.create({
-    model: 'claude-opus-4-5',
-    max_tokens: 16000,
-    system: [
-      { type: 'text', text: SYSTEM_PROMPT },
-      ...(CONOSCENZE ? [{ type: 'text', text: CONOSCENZE }] : []),
-    ].map((b, i, a) => (i === a.length - 1 ? { ...b, cache_control: { type: 'ephemeral' } } : b)), // prompt caching sull'ultimo blocco
-    messages: [{ role: 'user', content: userPrompt }],
+  const { dati: estratti } = await chiama({
+    nome: 'estrazione',
+    effort: 'medium',
+    maxTokens: 20000,
+    schema: ogg({ fatti: elenco(ogg({ documento: { type: 'integer' }, affermazione: testo, citazione: testo, atto: testo })) }),
+    messaggio: `Domanda del lettore: «${tema.domanda}»
+
+Dai documenti qui sotto estrai da otto a venti fatti che servono a rispondere. Solo ciò che il documento dice: niente conoscenze tue, niente calcoli, niente conclusioni.
+- documento: il numero del documento;
+- citazione: la frase, o la parte di frase, che lo sostiene, copiata alla lettera e senza tagli interni, fra 30 e 500 caratteri;
+- affermazione: lo stesso fatto in italiano semplice, con tutte le condizioni e i limiti della frase e con le stesse cifre;
+- atto: per una legge tipo, numero, anno e articolo; per una pagina l'ente e il titolo; per una guida del sito «guida del sito».
+Le note di aggiornamento in fondo a un articolo non si citano, ma vanno lette: se dicono che un importo o una regola sono cambiati, quel fatto non si estrae. Non usare articoli abrogati, testi non più in vigore, proposte di legge, numeri di sentenza, nomi di persone, campeggi o rivenditori. Dalle guide del sito prendi solo fasce di prezzo e passaggi pratici, mai conteggi di preventivi o di casi.
+
+${letti.map((l, i) => `<documento numero="${i + 1}" titolo="${l.nome}" indirizzo="${l.url}">\n${l.estratto}${l.note ? `\n\nNOTE DI AGGIORNAMENTO (da leggere, non da citare): ${ultimeNote(l.note, 3000)}` : ''}\n</documento>`).join('\n\n')}`,
   });
 
-  const text = response.content[0].text.trim();
-  // Strip markdown code fences if present
-  const jsonText = text.replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '');
-  articleData = JSON.parse(jsonText);
-
-  console.log(`✅ Articolo generato:`);
-  console.log(`   Titolo: ${articleData.titolo}`);
-  console.log(`   Body: ${articleData.body.length} char (~${Math.round(articleData.body.split(/\s+/).length)} parole)`);
-  console.log(`   FAQ: ${articleData.faq?.length || 0}`);
-} catch (e) {
-  console.error('❌ Errore generation:', e.message);
-  process.exit(1);
+  nota.fattiScartati = [];
+  let n = 0;
+  for (const f of estratti.fatti) {
+    const d = letti[f.documento - 1];
+    // Per le leggi atto, articolo e comma li scrive lo script, non il modello.
+    const comma = d?.norma ? commaDi(d.pieno, f.citazione) : '';
+    const atto = d?.norma ? `${d.norma}${comma ? `, comma ${comma}` : ''}` : f.atto;
+    const estranea = senzaFonte(f.affermazione, [f.citazione, atto])[0];
+    const attoDubbio = d && !d.norma ? senzaFonte(atto, [d.nome, d.url, d.pieno])[0] : null;
+    // Un importo diverso da quello già verificato per lo stesso articolo non si usa.
+    const archiviati = d?.norma ? importiNoti(d.url) : [];
+    const importo = archiviati.some((t) => numeriIn(t).some((n) => n.genere === 'euro')) ? senzaFonte(f.citazione, archiviati).find((n) => n.genere === 'euro') : null;
+    const male = !d ? 'documento sconosciuto'
+      : !contiene(d.pieno, f.citazione) ? 'citazione non trovata nel documento'
+        : estranea ? `cifra non presente nella citazione: ${estranea.scritto}`
+          : attoDubbio ? `riferimento non presente nel documento: ${attoDubbio.scritto}`
+            : importo ? `importo diverso da quello già verificato: ${importo.scritto}` : null;
+    const doppio = (a, b) => b && (forma(a).includes(forma(b)) || forma(b).includes(forma(a)));
+    if (!male && fatti.some((x) => doppio(f.citazione, x.citazione) || doppio(f.citazione, x.citazione_2))) continue;
+    if (male) nota.fattiScartati.push({ affermazione: f.affermazione.slice(0, 140), motivo: male });
+    else fatti.push({ id: `${d.guida ? 'guida' : 'web'}-${++n}`, affermazione: f.affermazione, citazione: f.citazione, atto, url: d.url });
+  }
+  nota.avvertenze = letti.filter((l) => l.note && fatti.some((f) => f.url === l.url)).map((l) => `${l.norma}: ${ultimeNote(l.note, 2000)}`);
+  return fatti;
 }
 
-// ─── Sanificazione MDX ───────────────────────────────────────────────
-// In MDX un "<" seguito da cifra/spazio/simbolo apre un nome JSX e fa
-// esplodere la build ("<2.000 €" → "Unexpected character `2` before name",
-// successo il 20/08). Idem le graffe, che aprono un'espressione JS.
-// Preserviamo i tag veri (<strong>, </strong>, <!--): escape solo dei "<"
-// NON seguiti da lettera, "/" o "!".
-function sanitizeAngles(s) {
-  if (typeof s !== 'string') return s;
-  return s.replace(/<(?![A-Za-z/!])/g, '&lt;');
+// ─── 3. SCRITTURA ────────────────────────────────────────────────────
+function materiale(tema, fatti, guide, avvertenze = []) {
+  const vicine = guide.filter((g) => tema.guide.includes(g.url) && !g.noindex).slice(0, 4);
+  return `DOMANDA DEL LETTORE: «${tema.domanda}»
+RICERCA SU GOOGLE: ${tema.keyword}
+INDIRIZZO DELLA PAGINA: /${tema.pillar}/${tema.slug} (sezione: ${SEZIONI[tema.pillar]})
+DATA DI OGGI: ${DATA} (${MESE})
+CHE COSA PORTA IN PIÙ: ${tema.cosa_porta_in_piu}
+
+FATTI VERIFICATI, gli unici da cui prendere leggi, cifre, scadenze e prezzi:
+${fatti.map((f) => `[${f.id}] ${f.affermazione}\n   atto: ${f.atto}\n   link: ${f.url}${f.citazione ? `\n   testo della fonte: «${f.citazione}»` : ''}`).join('\n')}${avvertenze.length ? `\n\nNOTE DI AGGIORNAMENTO delle leggi qui sopra, da leggere e non da citare: se cambiano un importo o una regola, quel fatto non si usa.\n${avvertenze.map((x) => `- ${x}`).join('\n')}` : ''}
+
+GUIDE DEL SITO VICINE AL TEMA, da collegare senza ripeterle e senza contraddirle:
+${vicine.map((g) => `<guida indirizzo="${g.url}">\n${testoGuida(g).slice(0, 5500)}\n</guida>`).join('\n')}`;
 }
 
-function sanitizeMdxBody(s) {
-  if (typeof s !== 'string') return s;
-  return sanitizeAngles(s).replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
+async function scrivi(tema, base, guide, rimando = '') {
+  const { dati } = await chiama({
+    nome: 'scrittura',
+    effort: 'high',
+    maxTokens: 32000,
+    sistema: `${leggi('regole-redazione.md')}\n\n${leggi('conoscenze-seo-geo.md')}`,
+    schema: ogg({
+      titolo: testo, sottotitolo: testo, metaDescription: testo, focusKeyword: testo, keywordsSecondarie: elenco(testo),
+      tldr: testo, body: testo, faq: elenco(ogg({ domanda: testo, risposta: testo })), articoliCorrelati: elenco(testo),
+    }),
+    messaggio: `Scrivi l'articolo che risponde a questa domanda, secondo le regole di redazione.
+
+${base}
+
+INDIRIZZI INTERNI AMMESSI (usali scritti così):
+${Object.entries(SEZIONI).map(([p, n]) => `- /${p} | sezione ${n}`).join('\n')}
+- /mappa-campeggi | mappa dei campeggi
+- /guide-acquisto#garanzia | garanzia sull'usato, da privato e da impresa
+${guide.filter((g) => !g.noindex).map((g) => `- ${g.url} | ${g.titolo}`).join('\n')}
+
+FORMA:
+- body in Markdown: prima l'apertura senza titolo, poi sezioni ## ed eventuali ###, elenchi, tabelle Markdown, **grassetto**, [testo](indirizzo). Niente titolo H1, niente HTML, niente domande frequenti nel corpo;
+- tldr e risposte delle faq in HTML semplice: solo <strong> e <a href="/indirizzo">;
+- titolo, sottotitolo e metaDescription senza grassetti; titolo fra 30 e 60 caratteri, sottotitolo fra 80 e 250, metaDescription fra 120 e 158, tldr fra 200 e 480;
+- almeno tre link interni nel body, fra cui /${tema.pillar}, e almeno un link esterno preso dai fatti;
+- focusKeyword: la ricerca su Google; keywordsSecondarie: da due a cinque varianti naturali;
+- articoliCorrelati: da tre a cinque, solo l'ultima parte dell'indirizzo delle guide.
+Ogni cifra del testo deve trovarsi nei fatti verificati: uno script le confronta una per una, con la loro unità di misura.${rimando}`,
+  });
+  const a = pulisci(dati);
+  const esistenti = new Set(guide.filter((g) => !g.noindex).map((g) => g.url.split('/').pop()));
+  a.articoliCorrelati = a.articoliCorrelati.filter((s) => esistenti.has(s)).slice(0, 5);
+  // Un testo troppo corto o senza domande non si aggiusta con le correzioni: si riscrive una volta.
+  const manca = a.faq.length < 5 ? 'le domande frequenti erano meno di cinque' : contaParole(a.body) < 800 ? 'il testo era sotto le 800 parole' : (a.body.match(/^## /gm) || []).length < 4 ? 'i titoli ## erano meno di quattro' : null;
+  return manca && !rimando ? scrivi(tema, base, guide, `\nLa prima stesura è stata scartata perché ${manca}.`) : a;
 }
 
-articleData.body = sanitizeMdxBody(articleData.body);
-articleData.tldr = sanitizeAngles(articleData.tldr);
-if (Array.isArray(articleData.faq)) {
-  for (const f of articleData.faq) {
-    f.domanda = sanitizeAngles(f.domanda);
-    f.risposta = sanitizeAngles(f.risposta);
+// ─── 5. REVISIONE ────────────────────────────────────────────────────
+async function rivedi(articolo, base, esito, giro) {
+  const { dati } = await chiama({
+    nome: `revisione ${giro}`,
+    effort: 'high',
+    maxTokens: 24000,
+    sistema: leggi('regole-redazione.md'),
+    schema: ogg({
+      verdetto: { type: 'string', enum: ['pubblica', 'correggi', 'scarta'] },
+      motivo: testo,
+      problemi: elenco(ogg({ gravita: { type: 'string', enum: ['alta', 'media', 'bassa'] }, campo: testo, motivo: testo, da: testo, a: testo })),
+    }),
+    messaggio: [
+      { type: 'text', text: `Sei il revisore. Non hai scritto tu l'articolo e non devi difenderlo: cerca gli errori che farebbero danno a un lettore che si fida.\n\n${base}`, cache_control: { type: 'ephemeral' } },
+      {
+        type: 'text',
+        text: `ARTICOLO DA RIVEDERE (JSON):
+${JSON.stringify(articolo, null, 1)}
+
+CONTROLLI AUTOMATICI NON SUPERATI (vanno risolti tutti):
+${esito.bloccanti.map((x) => `- ${x}`).join('\n') || '- nessuno'}
+AVVISI:
+${esito.avvisi.map((x) => `- ${x}`).join('\n') || '- nessuno'}
+
+Confronta ogni frase che parla di leggi, obblighi, divieti, scadenze, importi, misure o prezzi con il testo della fonte nei fatti verificati. Gravità:
+- alta: la frase è falsa, dice più della fonte, perde una condizione che cambia la risposta, attribuisce qualcosa all'atto sbagliato, contraddice una guida del sito, racconta esperienze, nomina chi non si può nominare, oppure un controllo automatico non è superato;
+- media: il lettore può capire male o non trova la risposta dove la cerca; una regola di redazione è violata in modo evidente;
+- bassa: preferenze di stile.
+Per ogni problema dai la correzione: campo (titolo, sottotitolo, metaDescription, tldr, body, faq.0.domanda, faq.0.risposta e così via, contando da zero), da (il pezzo esatto da sostituire, copiato alla lettera e abbastanza lungo da comparire una volta sola), a (il testo nuovo; vuoto per togliere). Le correzioni possono rimettere una condizione che sta nei fatti verificati, mai aggiungere altro: nel dubbio si toglie. Gli indirizzi dei link li controlla lo script, non segnalarli. Dai una sola correzione per ogni punto del testo, senza sovrapposizioni.
+Verdetto: pubblica se non restano problemi alti o medi; correggi se le tue correzioni bastano; scarta se l'articolo non risponde alla domanda, ripete una guida esistente o poggia su fatti che non ci sono.`,
+      },
+    ],
+  });
+  return dati;
+}
+
+// ─── Scrittura del file ──────────────────────────────────────────────
+const y = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\s*\n\s*/g, ' ')}"`;
+
+function inMdx(a, tema) {
+  const righe = [
+    '---',
+    `titolo: ${y(a.titolo)}`,
+    `sottotitolo: ${y(a.sottotitolo)}`,
+    `pillar: "${tema.pillar}"`,
+    `slug: "${tema.slug}"`,
+    `legacyPath: "/${tema.pillar}/${tema.slug}"`,
+    `focusKeyword: ${y(a.focusKeyword)}`,
+    ...(a.keywordsSecondarie.length ? ['keywordsSecondarie:', ...a.keywordsSecondarie.map((k) => `  - ${y(k)}`)] : []),
+    `metaDescription: ${y(a.metaDescription)}`,
+    `dataPubblicazione: ${DATA}`,
+    `dataAggiornamento: ${DATA}`,
+    'autore: "andrea-bressan"',
+    `readingTime: ${Math.max(3, Math.ceil(contaParole(a.body) / 200))}`,
+    `tldr: ${y(a.tldr)}`,
+    'faq:',
+    ...a.faq.flatMap((f) => [`  - domanda: ${y(f.domanda)}`, `    risposta: ${y(f.risposta)}`]),
+    ...(a.articoliCorrelati.length ? ['articoliCorrelati:', ...a.articoliCorrelati.map((s) => `  - ${y(s)}`)] : []),
+    '---',
+  ];
+  return `${righe.join('\n')}\n\n${a.body}\n`;
+}
+
+// ─── Un tema, dall'inizio alla fine ──────────────────────────────────
+async function lavora(tema, guide, archivio, nota) {
+  console.log(`\nTema: «${tema.domanda}»\n  /${tema.pillar}/${tema.slug}`);
+  console.log('2/5 Fonti...');
+  const fatti = await raccogliFatti(tema, guide, archivio, nota);
+  const esterni = fatti.filter((f) => !f.url.startsWith('/')).length;
+  nota.fatti = fatti.map((f) => ({ id: f.id, atto: f.atto, url: f.url }));
+  console.log(`   ${fatti.length} fatti verificati, ${esterni} da fonti ufficiali`);
+  if (fatti.length < MIN_FATTI || esterni < 2) return { motivo: `fatti verificati insufficienti (${fatti.length}, di cui ${esterni} da fonti ufficiali)` };
+
+  console.log('3/5 Scrittura...');
+  const base = materiale(tema, fatti, guide, nota.avvertenze);
+  let articolo = await scrivi(tema, base, guide);
+  const contesto = { fatti, indirizzi: indirizziInterni(guide), titoli: guide.map((g) => g.titolo), pillar: tema.pillar, oggi };
+
+  console.log('4/5 Controlli e 5/5 revisione...');
+  nota.letture = [];
+  for (let giro = 1; giro <= LETTURE; giro++) {
+    const esito = controlla(articolo, contesto);
+    const r = await rivedi(articolo, base, esito, giro);
+    const gravi = r.problemi.filter((p) => p.gravita !== 'bassa');
+    const alti = r.problemi.filter((p) => p.gravita === 'alta');
+    nota.letture.push({ giro, controlli: esito.bloccanti, verdetto: r.verdetto, motivo: r.motivo, problemi: r.problemi.map(({ gravita, campo, motivo }) => ({ gravita, campo, motivo })) });
+    console.log(`   lettura ${giro}: ${esito.bloccanti.length} controlli non superati, ${alti.length} problemi alti, ${gravi.length - alti.length} medi (${r.verdetto})`);
+    if (r.verdetto === 'scarta') return { motivo: `scartato dal revisore: ${r.motivo}`, articolo };
+    const ultima = giro === LETTURE;
+    if (!esito.bloccanti.length && !gravi.length) return { articolo };
+    if (ultima && !esito.bloccanti.length && !alti.length) {
+      // Restano solo problemi medi: si esce se le correzioni entrano tutte e i controlli passano ancora.
+      const fine = applica(articolo, gravi);
+      const pulito = pulisci(fine.articolo);
+      if (!fine.fallite.length && !controlla(pulito, contesto).bloccanti.length) return { articolo: pulito };
+    }
+    if (ultima) return { motivo: `problemi rimasti dopo ${LETTURE} letture: ${[...esito.bloccanti, ...gravi.map((p) => p.motivo)].slice(0, 4).join(' / ')}`, articolo };
+    const fatto = applica(articolo, r.problemi);
+    nota.letture.at(-1).correzioniNonApplicate = fatto.fallite.length;
+    articolo = pulisci(fatto.articolo);
   }
 }
 
-// ─── Trattini lunghi ─────────────────────────────────────────────────
-// Il prompt li vieta, ma il modello può comunque scriverli: qui si tolgono.
-// Titoli ed elenchi prendono i due punti, gli incisi le parentesi, il resto la virgola.
-function togliTrattini(s) {
-  if (typeof s !== 'string' || !s.includes('\u2014')) return s;
-  return s.split('\n').map((l) => l
-    .replace(/\|\s*\u2014\s*(?=\|)/g, '| n.d. ')
-    .replace(/^(\s*(?:#{1,6}|\d+\.|-)\s[^\u2014]*?)\s*\u2014\s*/, '$1: ')
-    .replace(/\s*\u2014\s*([^\u2014.;:]+?)\s*\u2014\s*/g, ' ($1) ')
-    .replace(/\s*\u2014\s*/g, ', ')).join('\n');
-}
-for (const k of ['titolo', 'sottotitolo', 'metaDescription', 'tldr', 'body']) articleData[k] = togliTrattini(articleData[k]);
-for (const f of articleData.faq ?? []) {
-  f.domanda = togliTrattini(f.domanda);
-  f.risposta = togliTrattini(f.risposta);
-}
+// ─── Avvio ───────────────────────────────────────────────────────────
+async function main() {
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY non impostata.');
+  if (PROVA) fs.mkdirSync(USCITA, { recursive: true });
+  const fileRicerca = path.join(qui, 'last-research.json');
+  const ricerca = JSON.parse(fs.readFileSync(fileRicerca, 'utf-8'));
+  const guide = catalogo();
+  const archivio = leggiArchivio();
 
-// ─── Esperienze inventate ────────────────────────────────────────────
-// Il generatore scrive senza documenti: ogni "ho visto" o "da vent'anni" è
-// inventato. Se ne resta uno, l'articolo esce con noindex e va rivisto.
-const ESPERIENZE = /\b(che|qui) trovo\b|\b(ho|abbiamo) (visto|seguito|ispezionato|gestito|montato)\b|\bvedo (spesso|ogni|ancora|ripeter)|\b(da|dopo|in) (vent.anni|20 anni|anni) (di|nel|a|che) (cantiere|mestiere|lavoro|settore|sopralluoghi|esperienza)|\bda vent.anni\b|\b(miei|nostri) clienti\b|\bun mio cliente\b|\bmia esperienza\b|secondo l.analisi di case ?mobili ?usate/i;
+  console.log(`1/5 Scelta del tema fra ${ricerca.allCandidates.length} ricerche e ${guide.length} guide...`);
+  const temi = await scegliTemi(ricerca, guide, archivio);
+  if (!temi.length) return chiudi(`Nessun articolo: nessun tema nuovo che meriti una pagina. ${rapporto.motivoNessunTema}`.trim(), false);
 
-// Senza documenti anche i numeri di sentenza sono inventati: stessa regola.
-const SENTENZE = /\b(?:sentenz[ae]|sent\.|pronunci[ae]|Cons(?:iglio|\.) (?:di )?Stato|TAR|T\.A\.R\.|Cassazione)(?:[^.\n]|\b(?:n|nn|sez|sent|Cass|Cons|Civ|Pen)\.){0,60}?(?<!\b(?:DPR|D\.P\.R\.|DL|D\.L\.|legge|L\.|D\.\s?Lgs\.?|decreto|DM|D\.M\.)\s*(?:nn?\.\s*)?)(?<![\d\/])\d{2,5}\/(?:19|20)\d{2}\b/i;
-
-// ─── Validation Rank Math ────────────────────────────────────────────
-function validate(d) {
-  const errors = [];
-  if (!d.titolo || d.titolo.length < 30 || d.titolo.length > 75) errors.push(`titolo length ${d.titolo?.length} (target 30-65)`);
-  if (!d.metaDescription || d.metaDescription.length < 120 || d.metaDescription.length > 165) errors.push(`metaDescription length ${d.metaDescription?.length} (target 120-160)`);
-  if (!d.focusKeyword) errors.push('focusKeyword mancante');
-  if (!d.body || d.body.split(/\s+/).length < 1200) errors.push(`body parole ${d.body?.split(/\s+/).length} (target 1500+)`);
-  if (!d.faq || d.faq.length < 5) errors.push(`faq ${d.faq?.length || 0} (target 5+)`);
-
-  const testi = [d.titolo, d.sottotitolo, d.metaDescription, d.tldr, d.body, ...(d.faq ?? []).map((f) => f.risposta)];
-  for (const t of testi) {
-    const m = String(t ?? '').match(ESPERIENZE);
-    if (m) errors.push(`esperienza inventata: "${m[0]}"`);
-    const sent = String(t ?? '').match(SENTENZE);
-    if (sent) errors.push(`sentenza da verificare: "${sent[0]}"`);
+  for (const tema of temi) {
+    const nota = { keyword: tema.keyword, domanda: tema.domanda, slug: tema.slug, pillar: tema.pillar };
+    rapporto.temi.push(nota);
+    let r;
+    try {
+      r = await lavora(tema, guide, archivio, nota);
+    } catch (e) {
+      if (!['tetto', 'rifiuto', 'formato'].includes(e.tipo)) throw e;
+      r = { motivo: e.message, tetto: e.tipo === 'tetto' };
+    }
+    if (!r.motivo) {
+      const file = path.join(USCITA, `${tema.slug}.mdx`);
+      fs.writeFileSync(file, inMdx(r.articolo, tema));
+      try {
+        execFileSync(process.execPath, [path.join(RADICE, 'scripts/check-identita.mjs'), file], { stdio: 'pipe' });
+      } catch {
+        fs.rmSync(file);
+        nota.esito = 'contiene un nome estraneo al progetto';
+        continue;
+      }
+      nota.esito = 'scritto';
+      if (!PROVA) fs.writeFileSync(fileRicerca, `${JSON.stringify({ ...ricerca, chosenKeyword: tema.keyword, slug: tema.slug, pillar: tema.pillar }, null, 2)}\n`);
+      return chiudi(`Articolo scritto: /${tema.pillar}/${tema.slug}`, true);
+    }
+    nota.esito = r.motivo;
+    console.log(`   Rinuncio: ${r.motivo}`);
+    // Con un testo già scritto il secondo tema costerebbe troppo: si riprova alla prossima uscita.
+    if (r.articolo && PROVA) fs.writeFileSync(path.join(USCITA, `scartato-${tema.slug}.mdx`), inMdx(r.articolo, tema));
+    if (r.articolo || r.tetto) break;
   }
-
-  const internalLinks = (d.body.match(/\]\(\/[^)]+\)/g) || []).length;
-  if (internalLinks < 3) errors.push(`internal links ${internalLinks} (target 3+)`);
-
-  return errors;
+  chiudi(`Nessun articolo: ${rapporto.temi.map((t) => `«${t.keyword}»: ${t.esito}`).join('; ')}`, false);
 }
 
-const errors = validate(articleData);
-if (errors.length > 0) {
-  console.warn(`\n⚠️  Validation warnings:`);
-  for (const e of errors) console.warn(`   - ${e}`);
-  console.warn(`   (Articolo creato comunque, ma flag review=true)`);
-}
-
-// ─── Genera frontmatter MDX ──────────────────────────────────────────
-function yamlEscape(s) {
-  if (typeof s !== 'string') return s;
-  return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ');
-}
-
-const today = new Date().toISOString().slice(0, 10);
-const fmLines = [
-  '---',
-  `titolo: "${yamlEscape(articleData.titolo)}"`,
-  articleData.sottotitolo ? `sottotitolo: "${yamlEscape(articleData.sottotitolo)}"` : '',
-  `pillar: "${research.pillar}"`,
-  `slug: "${research.slug}"`,
-  `legacyPath: "/${research.pillar}/${research.slug}"`,
-  `focusKeyword: "${yamlEscape(articleData.focusKeyword)}"`,
-  articleData.keywordsSecondarie?.length ? `keywordsSecondarie:\n${articleData.keywordsSecondarie.map(k => `  - "${yamlEscape(k)}"`).join('\n')}` : '',
-  `metaDescription: "${yamlEscape(articleData.metaDescription)}"`,
-  `dataPubblicazione: ${today}`,
-  `dataAggiornamento: ${today}`,
-  `autore: "andrea-bressan"`,
-  `readingTime: ${articleData.readingTime || 8}`,
-  articleData.tldr ? `tldr: "${yamlEscape(articleData.tldr)}"` : '',
-  articleData.faq?.length ? `faq:\n${articleData.faq.map(f => `  - domanda: "${yamlEscape(f.domanda)}"\n    risposta: "${yamlEscape(f.risposta)}"`).join('\n')}` : '',
-  articleData.articoliCorrelati?.length ? `articoliCorrelati:\n${articleData.articoliCorrelati.map(s => `  - "${s}"`).join('\n')}` : '',
-  errors.length > 0 ? `noindex: true   # auto-generated, review needed` : '',
-  '---',
-].filter(Boolean).join('\n');
-
-const mdxContent = `${fmLines}\n\n${articleData.body}\n`;
-
-// ─── Scrivi file ─────────────────────────────────────────────────────
-const outFile = path.join(projectRoot, 'src/content/articoli', `${research.slug}.mdx`);
-if (fs.existsSync(outFile)) {
-  console.error(`\n⚠️  File già esistente: ${outFile} — non sovrascrivo. Cambia keyword o cancella manualmente.`);
+main().catch((e) => {
+  console.error(`\nERRORE: ${e.message}`);
+  try { chiudi(`Errore: ${e.message.slice(0, 300)}`, false); } catch { /* il rapporto non è indispensabile */ }
   process.exit(1);
-}
-fs.writeFileSync(outFile, mdxContent, 'utf-8');
-console.log(`\n✅ MDX scritto: src/content/articoli/${research.slug}.mdx`);
-console.log(`   URL pubblicato: https://www.casemobiliusate.com/${research.pillar}/${research.slug}`);
-if (errors.length > 0) {
-  console.log(`\n⚠️  Articolo marcato 'noindex: true' per review manuale (warning di validation).`);
-  console.log(`   Modifica via admin/, fixa, e cambia noindex a false per pubblicare.`);
-}
+});

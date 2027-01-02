@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Keyword research automatica per case mobili usate.
-// Source: Google Suggest + People Also Ask + analizziamo cosa già copriamo.
-// Output: candidate keyword settimanale + suggerimento argomento.
+// Raccoglie le ricerche vere su Google (suggerimenti automatici) e toglie quelle a
+// cui il sito risponde già. Il tema lo sceglie poi generate-article.mjs, leggendo
+// «allCandidates» insieme all'elenco delle guide pubblicate.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +30,22 @@ const SEED_KEYWORDS = [
   'comprare casa mobile',
   'vendere casa mobile usata',
   'casa mobile normativa',
+  // Domande pratiche poco coperte, con fonti ufficiali su cui appoggiarsi.
+  'casa mobile tasse',
+  'casa mobile imu',
+  'casa mobile assicurazione',
+  'casa mobile passaggio di proprietà',
+  'casa mobile eredità',
+  'casa mobile documenti',
+  'casa mobile targa',
+  'casa mobile smaltimento',
+  'casa mobile allaccio',
+  'casa mobile gas',
+  'casa mobile riscaldamento',
+  'casa mobile spese annuali',
+  'contratto piazzola campeggio',
+  'piazzola campeggio annuale',
+  'vendere casa mobile in campeggio',
 ];
 
 // Modificatori query high-intent
@@ -37,9 +53,9 @@ const oggiUtc = new Date();
 const ANNO = String(oggiUtc.getUTCFullYear() + (oggiUtc.getUTCMonth() === 11 ? 1 : 0));
 const MODIFIERS = [
   'come', 'quando', 'dove', 'quanto', 'perché', 'quale',
-  'migliore', 'opinioni', 'recensioni',
+  'migliore', 'opinioni',
   'prezzi', 'costi', 'costo',
-  'usate', 'usata', 'seconda mano',
+  'usate', 'usata',
   ANNO, 'normativa', 'permessi',
   'vivere', 'abitare', 'residenza',
   'campeggio', 'terreno', 'agricolo',
@@ -48,6 +64,14 @@ const MODIFIERS = [
   'manutenzione', 'isolamento', 'inverno',
   'nuova', 'differenza',
 ];
+
+// Sei modificatori per uscita, a rotazione: in sei uscite passano tutti.
+const PER_USCITA = 6;
+const giro = Math.floor(Date.now() / (3.5 * 86400000)) % Math.ceil(MODIFIERS.length / PER_USCITA);
+const MODIFICATORI = MODIFIERS.slice(giro * PER_USCITA, (giro + 1) * PER_USCITA);
+
+// Altre lingue, Paesi stranieri, portali e rivenditori: non sono temi per il sito.
+const ESCLUSE = /\b(vendre|occasion|segunda|mano|venta|lac|sale|used|for|second|gebraucht|kaufen|mieten|croazia|slovenia|spagna|francia|austria|grecia|albania|svizzera|subito|kijiji|ebay|facebook|amazon|immobiliare|idealista|autoscout|bakeca|wallapop|vinted|ikea|leroy|merlin|abitare case|cr abitare)\b/i;
 
 // ─── Google Suggest API (gratis, no key) ─────────────────────────────
 async function googleSuggest(query) {
@@ -106,6 +130,7 @@ function scoreKeyword(kw, publishedNormSets) {
   // comunque vincere il pick (successo il 20/08 con "quanto costa una casa
   // mobile usata" ≈ articolo esistente quanto-costa-casa-mobile-usata).
   if (isDuplicateOfPublished(kw, publishedNormSets)) return -100;
+  if (ESCLUSE.test(kw)) return -100;
 
   let score = 0;
   // Long-tail (3+ parole) → meno competition, più intent
@@ -115,7 +140,8 @@ function scoreKeyword(kw, publishedNormSets) {
   // Contiene modificatore high-intent
   if (/come|quanto|dove|quando|perché|quale|migliore|prezzi|costi|usate?|20\d\d|normativa|permessi|vivere|residenza|campeggio|terreno|truffa|errori|attenzione|manutenzione|isolamento|inverno|nuova|differenza/i.test(kw)) score += 15;
   // Contiene "casa mobile" o "case mobili" o "mobil home" (rilevante)
-  if (/casa\s+mobile|case\s+mobili|mobil[\s-]home|casette\s+mobili/i.test(kw)) score += 25;
+  if (/casa\s+mobile|case\s+mobili|mobil[\s-]home|casette\s+mobili|piazzola/i.test(kw)) score += 25;
+  else return -100;
   return score;
 }
 
@@ -189,84 +215,34 @@ async function main() {
   console.log('📥 Fetching Google Suggest per ' + SEED_KEYWORDS.length + ' seeds...');
 
   for (const seed of SEED_KEYWORDS) {
-    const suggestions = await googleSuggest(seed);
-    for (const s of suggestions) {
+    // «mobil home» con un modificatore porta quasi solo ricerche francesi e spagnole.
+    const domande = [seed, ...(seed.startsWith('mobil home') ? [] : MODIFICATORI.map((mod) => `${seed} ${mod}`))];
+    for (const s of (await Promise.all(domande.map(googleSuggest))).flat()) {
       const score = scoreKeyword(s, published);
-      if (score > 0) {
-        if (!candidates.has(s) || candidates.get(s) < score) {
-          candidates.set(s, score);
-        }
-      }
-    }
-    // Anche con modificatori
-    for (const mod of MODIFIERS.slice(0, 5)) {
-      const expandedSuggestions = await googleSuggest(`${seed} ${mod}`);
-      for (const s of expandedSuggestions) {
-        const score = scoreKeyword(s, published);
-        if (score > 0) {
-          if (!candidates.has(s) || candidates.get(s) < score) {
-            candidates.set(s, score);
-          }
-        }
-      }
+      if (score > 0 && (candidates.get(s) ?? 0) < score) candidates.set(s, score);
     }
     process.stdout.write('.');
   }
   console.log('\n');
 
-  // 2. Top 20 candidati
+  // 2. Fino a 60 ricerche. Le varianti della stessa domanda contano una volta sola.
+  const viste = new Set();
   const ranked = [...candidates.entries()]
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 20);
-
-  console.log(`✅ Top 20 keyword candidati (out of ${candidates.size}):\n`);
-  for (const [kw, score] of ranked) {
-    console.log(`   [${score}]  ${kw}`);
-  }
-
-  // 3. Pick the best one (highest score, weekly rotation by date)
-  // Usa la date come seed per varietà settimanale
-  const weekSeed = new Date().getDay() + new Date().getDate();
-  const pickIdx = weekSeed % Math.min(5, ranked.length);
-  const [chosenKw, chosenScore] = ranked[pickIdx];
-
-  console.log(`\n🎯 Keyword scelta della settimana: "${chosenKw}" (score ${chosenScore})`);
-
-  // 4. Genera slug
-  const slug = chosenKw
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
+    .filter(([kw]) => {
+      const chiave = [...normalizeKwTokens(kw)].sort().join(' ');
+      return !viste.has(chiave) && viste.add(chiave);
+    })
     .slice(0, 60);
+  if (!ranked.length) throw new Error('nessuna ricerca raccolta: i suggerimenti di Google non hanno risposto');
 
-  // 5. Identifica pillar appropriato
-  let pillar = 'guide-acquisto';
-  if (/normativ|permess|residenz|legge|decreto|abuso|sentenz|agricol|terreno/i.test(chosenKw)) pillar = 'normativa';
-  else if (/prezz|cost|valor|svalut|finanz|mutuo|argus/i.test(chosenKw)) pillar = 'prezzi';
-  else if (/atlas|willerby|irm|burstner|adria|crippa|shelbox|sun roller|ohara|marche|model/i.test(chosenKw)) pillar = 'marche';
-  else if (/trasport|consegn|piazzol|installa|preparazion/i.test(chosenKw)) pillar = 'trasporto';
-  else if (/viver|abita|isolamen|invern|umidit|manuten|impiant|dehor|verand/i.test(chosenKw)) pillar = 'vivere';
-  else if (/camping|campegg|agritur|dove\s+mettere/i.test(chosenKw)) pillar = 'dove-mettere';
-  else if (/differenz|vs\b|confront|alternativ|tipologi/i.test(chosenKw)) pillar = 'tipologie';
+  console.log(`✅ ${ranked.length} ricerche su ${candidates.size} raccolte:\n`);
+  for (const [kw, score] of ranked) console.log(`   [${score}]  ${kw}`);
 
-  // 6. Output
-  const result = {
-    week: new Date().toISOString().slice(0, 10),
-    chosenKeyword: chosenKw,
-    score: chosenScore,
-    slug,
-    pillar,
-    secondaryKeywords: ranked.slice(1, 8).map(([k]) => k),
-    allCandidates: ranked.map(([k, s]) => ({ kw: k, score: s })),
-  };
-
-  const outFile = path.join(projectRoot, 'scripts/auto-publish/last-research.json');
-  fs.writeFileSync(outFile, JSON.stringify(result, null, 2));
-  console.log(`\n💾 Salvato in scripts/auto-publish/last-research.json`);
-  console.log(`📊 Pillar: ${pillar}`);
-  console.log(`🔗 Slug: ${slug}`);
-
-  return result;
+  // chosenKeyword, slug e pillar li riempie generate-article.mjs quando pubblica.
+  const result = { week: new Date().toISOString().slice(0, 10), allCandidates: ranked.map(([kw, score]) => ({ kw, score })) };
+  fs.writeFileSync(path.join(projectRoot, 'scripts/auto-publish/last-research.json'), `${JSON.stringify(result, null, 2)}\n`);
+  console.log('\n💾 Salvato in scripts/auto-publish/last-research.json');
 }
 
 main().catch(e => { console.error('ERROR:', e); process.exit(1); });
